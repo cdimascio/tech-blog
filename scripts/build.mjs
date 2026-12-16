@@ -5,6 +5,8 @@ import MarkdownIt from 'markdown-it';
 import hljs from 'highlight.js';
 import { fieldArt } from './field-art.mjs';
 
+const gtmHead = "<!-- Google Tag Manager -->\n<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-PX4655R2');</script>\n<!-- End Google Tag Manager -->";
+const gtmBody = "<!-- Google Tag Manager (noscript) -->\n<noscript><iframe src=\"https://www.googletagmanager.com/ns.html?id=GTM-PX4655R2\" height=\"0\" width=\"0\" style=\"display:none;visibility:hidden\" title=\"Google Tag Manager\"></iframe></noscript>\n<!-- End Google Tag Manager (noscript) -->";
 export const base = '/tech/';
 const origin = 'https://ravello.rocks';
 const output = path.resolve('dist');
@@ -35,7 +37,7 @@ const tags = post => post.tags.map(tag => '<span class="tag">' + escape(tag) + '
 const byline = { '@type': 'Person', name: 'Carmine DiMascio', url: origin + base, sameAs: profiles.slice(0,5).map(p => p[2]) };
 
 function layout({ title, description, canonical, body, schema, article = false }) {
-  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+  return '<!doctype html><html lang="en"><head>' + gtmHead + '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<title>' + escape(title) + '</title><meta name="description" content="' + escape(description) + '">' +
     '<meta name="theme-color" content="#101618"><meta name="robots" content="index,follow">' +
     '<link rel="canonical" href="' + escape(canonical) + '"><link rel="icon" type="image/svg+xml" href="' + base + 'assets/mark.svg">' +
@@ -45,7 +47,7 @@ function layout({ title, description, canonical, body, schema, article = false }
     '<meta property="og:url" content="' + escape(canonical) + '"><meta name="twitter:card" content="summary">' +
     (article ? '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3550462089051925" crossorigin="anonymous"></script>' : '') +
     (schema ? '<script type="application/ld+json">' + JSON.stringify(schema).replace(/</g, '\\u003c') + '</script>' : '') +
-    '</head><body><a class="skip-link" href="#main">Skip to content</a>' +
+    '</head><body>' + gtmBody + '<a class="skip-link" href="#main">Skip to content</a>' +
     '<header class="site-header"><div class="header-inner"><a class="brand" href="' + base + '"><span class="brand-mark">CD<span>.</span></span><span class="brand-name">Carmine DiMascio</span></a>' +
     '<nav aria-label="Main navigation"><a href="' + base + '#newsletter">Mailing list</a><a href="' + base + '#writing">Writing</a><a href="' + base + '#profile">Profile</a><a class="nav-resume" href="' + resume + '">Résumé ' + arrow + '</a></nav></div></header>' +
     '<main id="main">' + body + '</main><footer class="site-footer"><div class="footer-inner"><span>© ' + new Date().getUTCFullYear() + ' Carmine DiMascio</span>' +
