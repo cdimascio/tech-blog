@@ -32,7 +32,7 @@ ${schema ? '<script type="application/ld+json">' + JSON.stringify(schema).replac
 </head><body><header class="site-header"><div class="header-inner">
 <a class="brand" href="${base}"><span class="brand-mark">&lt;/&gt;</span><span>Engineering notes</span></a>
 <nav aria-label="Main navigation"><a href="${base}">Articles</a><a href="/">ravello</a></nav>
-</div></header><main>${body}</main><footer class="site-footer"><span>© ${new Date().getUTCFullYear()} Carmine DiMascio</span><a href="${base}feed.xml">RSS</a></footer></body></html>`;
+</div></header><main>${body}</main><footer class="site-footer"><span>© ${new Date().getUTCFullYear()} Carmine DiMascio</span><a href="/privacy.html">Privacy</a><a href="${base}feed.xml">RSS</a></footer></body></html>`;
 }
 
 export function build() {
