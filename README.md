@@ -41,6 +41,4 @@ The shared CloudFront distribution, S3 bucket, and the `TechBlogGitHubDeployRole
 
 The initial articles were migrated from Carmine's previous engineering site. Their images are stored locally so the published blog remains independent of the old domain.
 
-## Newsletter
-
-The portfolio’s primary signup joins the existing Ravello music mailing list through the shared AWS API. The form clearly describes the music updates and uses the subscribe button as the opt-in action. Subscribers are managed at https://ravello.rocks/cmd. No separate technical mailing list is created.
+The artist mailing list is available exclusively on the Ravello site.

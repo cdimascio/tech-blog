@@ -40,7 +40,7 @@ function layout({ title, description, canonical, body, schema, article = false }
     '<title>' + escape(title) + '</title><meta name="description" content="' + escape(description) + '">' +
     '<meta name="theme-color" content="#101618"><meta name="robots" content="index,follow">' +
     '<link rel="canonical" href="' + escape(canonical) + '"><link rel="icon" type="image/svg+xml" href="' + base + 'assets/mark.svg">' +
-    '<link rel="stylesheet" href="' + base + 'assets/site.css"><script type="module" src="' + base + 'assets/newsletter.js"></script><link rel="alternate" type="application/rss+xml" title="Carmine DiMascio · Engineering notes" href="' + base + 'feed.xml">' +
+    '<link rel="stylesheet" href="' + base + 'assets/site.css"><link rel="alternate" type="application/rss+xml" title="Carmine DiMascio · Engineering notes" href="' + base + 'feed.xml">' +
     '<meta property="og:type" content="' + (article ? 'article' : 'website') + '"><meta property="og:site_name" content="Carmine DiMascio">' +
     '<meta property="og:title" content="' + escape(title) + '"><meta property="og:description" content="' + escape(description) + '">' +
     '<meta property="og:url" content="' + escape(canonical) + '"><meta name="twitter:card" content="summary">' +
@@ -48,7 +48,7 @@ function layout({ title, description, canonical, body, schema, article = false }
     (schema ? '<script type="application/ld+json">' + JSON.stringify(schema).replace(/</g, '\\u003c') + '</script>' : '') +
     '</head><body>' + '<a class="skip-link" href="#main">Skip to content</a>' +
     '<header class="site-header"><div class="header-inner"><a class="brand" href="' + base + '"><span class="brand-mark">CD<span>.</span></span><span class="brand-name">Carmine DiMascio</span></a>' +
-    '<nav aria-label="Main navigation"><a href="' + base + '#newsletter">Mailing list</a><a href="' + base + '#writing">Writing</a><a href="' + base + '#profile">Profile</a><a class="nav-resume" href="' + resume + '">Résumé ' + arrow + '</a></nav></div></header>' +
+    '<nav aria-label="Main navigation"><a href="' + base + '#writing">Writing</a><a href="' + base + '#profile">Profile</a><a class="nav-resume" href="' + resume + '">Résumé ' + arrow + '</a></nav></div></header>' +
     '<main id="main">' + body + '</main><footer class="site-footer"><div class="footer-inner"><span>© ' + new Date().getUTCFullYear() + ' Carmine DiMascio</span>' +
     '<div><a href="' + base + 'feed.xml">RSS</a><a href="/privacy.html">Privacy</a><a href="/">ravello</a></div></div></footer></body></html>';
 }
@@ -82,14 +82,6 @@ export function build() {
   const home = '<div class="page-wrap"><section class="hero" aria-labelledby="hero-title"><div class="hero-copy">' +
     '<p class="kicker"><span class="signal-dot"></span> TECHNICAL PORTFOLIO</p><h1 id="hero-title">Carmine<br>DiMascio<span class="hero-period">.</span></h1>' +
     '<p class="hero-role">Technical leader &amp; engineer</p><p class="hero-description">Notes on distributed systems, applied AI, and building tools developers love.</p>' +
-    '<section class="newsletter-card" id="newsletter" aria-labelledby="newsletter-title"><p class="kicker">RAVELLO NEWSLETTER</p><h2 id="newsletter-title">Join the mailing list.</h2>' +
-    '<p>New music, upcoming shows, and the occasional note from the road.</p>' +
-    '<form id="newsletter-form" hidden><label for="newsletter-email">Email address</label><div class="newsletter-fields">' +
-    '<input id="newsletter-email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">' +
-    '<button type="submit">Subscribe to emails <span aria-hidden="true">→</span></button></div>' +
-    '<div class="form-trap" aria-hidden="true"><label>Website<input id="newsletter-website" tabindex="-1" autocomplete="off"></label></div>' +
-    '<p class="form-note">Unsubscribe anytime. <a href="/privacy.html">Privacy</a></p><p id="newsletter-status" role="status"></p></form>' +
-    '<noscript><a href="/#updates">Sign up on the Ravello site</a></noscript></section>' +
     '<div class="hero-actions"><a class="text-action" href="#writing">Explore writing <span aria-hidden="true">↓</span></a><a class="text-action" href="' + resume + '">View résumé ' + arrow + '</a></div></div>' +
     '<div class="hero-visual"><div class="visual-top"><span>FIELD STUDY</span><span>FIG. 01</span></div>' + fieldArt() +
     '<div class="visual-bottom"><span>● &nbsp; SIGNAL / SYSTEMS</span><span>3D MESH</span></div></div></section>' +
