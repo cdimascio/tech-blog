@@ -1,6 +1,6 @@
 # Engineering notes
 
-A Markdown blog by Carmine DiMascio, published at https://ravello.rocks/tech-blog/.
+A Markdown blog by Carmine DiMascio, published at https://ravello.rocks/tech/.
 
 ## Local development
 
@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:4173/tech-blog/. The development server rebuilds when Markdown or public assets change. Run `npm run build` to generate the static site in `dist/`.
+Open http://localhost:4173/tech/. The development server rebuilds when Markdown or public assets change. Run `npm run build` to generate the static site in `dist/`.
 
 ## Write a post
 
@@ -29,7 +29,7 @@ tags: ["Engineering"]
 Write the article here. Fenced code blocks support language highlighting.
 ```
 
-Use a unique lowercase slug. Put images in `public/images/` and reference them as `/tech-blog/images/name.jpg`. Posts are listed newest first. The build generates article pages, a sitemap, and an RSS feed.
+Use a unique lowercase slug. Put images in `public/images/` and reference them as `/tech/images/name.jpg`. Posts are listed newest first. The build generates article pages, a sitemap, and an RSS feed.
 
 ## Deployment
 

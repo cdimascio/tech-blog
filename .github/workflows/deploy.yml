@@ -28,5 +28,5 @@ jobs:
           BUCKET: ${{ vars.SITE_BUCKET_NAME }}
           DISTRIBUTION: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}
         run: |
-          aws s3 sync dist/ "s3://$BUCKET/tech-blog/" --delete --cache-control "no-cache"
-          aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION" --paths "/tech-blog" "/tech-blog/*"
+          aws s3 sync dist/ "s3://$BUCKET/tech/" --delete --cache-control "no-cache"
+          aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION" --paths "/tech" "/tech/*" "/tech-blog" "/tech-blog/*"

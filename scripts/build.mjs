@@ -5,7 +5,7 @@ import MarkdownIt from 'markdown-it';
 import hljs from 'highlight.js';
 import { fieldArt } from './field-art.mjs';
 
-export const base = '/tech-blog/';
+export const base = '/tech/';
 const origin = 'https://ravello.rocks';
 const output = path.resolve('dist');
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -47,7 +47,7 @@ function layout({ title, description, canonical, body, schema, article = false }
     (schema ? '<script type="application/ld+json">' + JSON.stringify(schema).replace(/</g, '\\u003c') + '</script>' : '') +
     '</head><body><a class="skip-link" href="#main">Skip to content</a>' +
     '<header class="site-header"><div class="header-inner"><a class="brand" href="' + base + '"><span class="brand-mark">CD<span>.</span></span><span class="brand-name">Carmine DiMascio</span></a>' +
-    '<nav aria-label="Main navigation"><a href="' + base + '#newsletter">Newsletter</a><a href="' + base + '#writing">Writing</a><a href="' + base + '#profile">Profile</a><a class="nav-resume" href="' + resume + '">Résumé ' + arrow + '</a></nav></div></header>' +
+    '<nav aria-label="Main navigation"><a href="' + base + '#newsletter">Mailing list</a><a href="' + base + '#writing">Writing</a><a href="' + base + '#profile">Profile</a><a class="nav-resume" href="' + resume + '">Résumé ' + arrow + '</a></nav></div></header>' +
     '<main id="main">' + body + '</main><footer class="site-footer"><div class="footer-inner"><span>© ' + new Date().getUTCFullYear() + ' Carmine DiMascio</span>' +
     '<div><a href="' + base + 'feed.xml">RSS</a><a href="/privacy.html">Privacy</a><a href="/">ravello</a></div></div></footer></body></html>';
 }

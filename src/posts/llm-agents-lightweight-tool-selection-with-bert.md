@@ -17,7 +17,7 @@ Collectively, these components influence agent responses, fostering engaging int
 
 
 
-![LLM agent tool selection diagram](/tech-blog/images/bert-classifier.jpg)
+![LLM agent tool selection diagram](/tech/images/bert-classifier.jpg)
 
 ### Tool Selection
 
