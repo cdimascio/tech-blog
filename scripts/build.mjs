@@ -50,7 +50,7 @@ function layout({ title, description, canonical, body, schema, article = false }
     '<header class="site-header"><div class="header-inner"><a class="brand" href="' + base + '"><span class="brand-mark">CD<span>.</span></span><span class="brand-name">Carmine DiMascio</span></a>' +
     '<nav aria-label="Main navigation"><a href="' + base + '#writing">Writing</a><a href="' + base + '#profile">Profile</a><a class="nav-resume" href="' + resume + '">Résumé ' + arrow + '</a></nav></div></header>' +
     '<main id="main">' + body + '</main><footer class="site-footer"><div class="footer-inner"><span>© ' + new Date().getUTCFullYear() + ' Carmine DiMascio</span>' +
-    '<div><a href="' + base + 'feed.xml">RSS</a><a href="/privacy.html">Privacy</a><a href="/">ravello</a></div></div></footer></body></html>';
+    '<div><a href="' + base + 'feed.xml">RSS</a><a href="/tech/privacy/">Privacy</a><a href="/">ravello</a></div></div></footer></body></html>';
 }
 
 export function build() {
