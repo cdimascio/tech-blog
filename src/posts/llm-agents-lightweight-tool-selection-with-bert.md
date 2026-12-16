@@ -1,4 +1,5 @@
 ---
+summary: "Explore how BERT embeddings and a lightweight classifier can select tools for conversational agents."
 title: "LLM Chat Agents - Lightweight Tool Selection (with BERT)"
 date: "2024-01-02"
 description: "This article explores the concept of tools selection--a process that involves understanding a user's intent and subsequently choosing the tool most suitable to handle their request. While an LLM stands as an ideal candidate for this selection process, the inherent costs and high latencies associated with LLM interactions, prompt an exploration of alternatives."

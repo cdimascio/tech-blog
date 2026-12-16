@@ -40,3 +40,7 @@ Pushes to `main` build and publish the site to the `tech-blog/` prefix of the Ra
 The shared CloudFront distribution, S3 bucket, and the `TechBlogGitHubDeployRole` are managed by the `RavelloSiteStack` in [cdimascio/ravello](https://github.com/cdimascio/ravello/tree/main/infra). The role can write only to `tech-blog/` and invalidate the shared distribution. The blog workflow publishes content on merges to `main`.
 
 The initial articles were migrated from Carmine's previous engineering site. Their images are stored locally so the published blog remains independent of the old domain.
+
+## Newsletter
+
+The portfolio’s primary signup joins the existing Ravello music mailing list through the shared AWS API. The form clearly describes the music updates and uses the subscribe button as the opt-in action. Subscribers are managed at https://ravello.rocks/cmd. No separate technical mailing list is created.

@@ -4,9 +4,17 @@ import path from 'node:path';
 import { build, base } from './build.mjs';
 build();
 const root = path.resolve('dist');
-const types = {'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.xml':'application/xml','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml'};
-http.createServer((req,res) => {
+const types = {'.js':'text/javascript; charset=utf-8','.json':'application/json','.pdf':'application/pdf','.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.xml':'application/xml','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml'};
+http.createServer(async (req,res) => {
   const pathname = new URL(req.url, 'http://localhost').pathname;
+  if (pathname === '/mailing-config.json') {
+    try {
+      const upstream = await fetch('https://ravello.rocks/mailing-config.json');
+      if (!upstream.ok) throw Error();
+      res.writeHead(200, {'content-type':'application/json','cache-control':'no-store'});
+      return res.end(await upstream.text());
+    } catch { res.writeHead(503); return res.end('{}'); }
+  }
   if (pathname === '/') { res.writeHead(302,{location:base}); return res.end(); }
   if (!pathname.startsWith(base)) { res.writeHead(404); return res.end('Not found'); }
   let target = path.resolve(root, '.' + pathname.slice(base.length - 1));

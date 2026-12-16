@@ -1,4 +1,5 @@
 ---
+summary: "A practical guide to loading environment variables from a .env file in Java applications."
 title: "Dotenv for Java"
 date: "2023-03-01"
 description: "This article introduces dotenv-java, a library designed to simplify environment variable management for Java applications. Originating from the Ruby community and adhering to the twelve-factor app methodology, dotenv provides a consistent, language-agnostic approach to configuration across development, testing, staging, and production environments. By loading variables from a simple .env file, it emulates deployment environments while keeping local development straightforward. Dotenv avoids overriding host environment variables and supports various languages, including Java, Python, Go, and Node.js. The article includes examples of using dotenv-java, highlighting its utility for managing configuration effectively and consistently across environments."
