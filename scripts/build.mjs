@@ -27,6 +27,7 @@ function layout({ title, description, canonical, body, schema, article = false }
 <meta property="og:type" content="${article ? 'article' : 'website'}"><meta property="og:title" content="${escape(title)}">
 <meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${escape(canonical)}">
 <meta name="twitter:card" content="summary">
+${article ? '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3550462089051925" crossorigin="anonymous"></script>' : ''}
 ${schema ? '<script type="application/ld+json">' + JSON.stringify(schema).replace(/</g, '\\u003c') + '</script>' : ''}
 </head><body><header class="site-header"><div class="header-inner">
 <a class="brand" href="${base}"><span class="brand-mark">&lt;/&gt;</span><span>Engineering notes</span></a>
@@ -71,7 +72,7 @@ export function build() {
     const toc = post.headings.length > 3 ? `<nav class="toc" aria-label="On this page"><h2>On this page</h2><ul>${post.headings.map(h => '<li><a href="#' + escape(h.id) + '">' + escape(h.label) + '</a></li>').join('')}</ul></nav>` : '';
     write(post.slug + '/index.html', layout({ title: post.title + ' | Engineering notes', description: post.description, canonical, article: true,
       schema: { '@context':'https://schema.org', '@type':'BlogPosting', headline:post.title, description:post.description, datePublished:post.date, url:canonical, author:{'@type':'Person',name:'Carmine DiMascio'} },
-      body: `<div class="article-wrap"><a class="back-link" href="${base}">← All articles</a><article><header class="article-header"><div class="post-meta"><time datetime="${post.date}">${formatDate(post.date)}</time><span>·</span><span>${post.minutes} min read</span></div><h1>${escape(post.title)}</h1><p class="dek">${escape(post.description)}</p><div class="tags">${tags(post)}</div></header>${toc}<div class="prose">${post.html}</div></article></div>`
+      body: `<div class="article-wrap"><a class="back-link" href="${base}">← All articles</a><article><header class="article-header"><div class="post-meta"><time datetime="${post.date}">${formatDate(post.date)}</time><span>·</span><span>${post.minutes} min read</span></div><h1>${escape(post.title)}</h1><p class="dek">${escape(post.description)}</p><div class="tags">${tags(post)}</div></header>${toc}<div class="prose">${post.html}</div></article><aside class="blog-ad" aria-label="Advertisement"><span>Advertisement</span><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3550462089051925" data-ad-slot="5703455953" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script></aside></div>`
     }));
   }
   const urls = [origin + base, ...posts.map(p => origin + base + p.slug + '/')];
