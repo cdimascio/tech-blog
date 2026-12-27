@@ -1,205 +1,116 @@
 ---
 ads: true
-title: "Java Logging using the Java Logging APIs"
+title: "Why Java drops FINE messages and prints INFO twice"
 date: "2013-08-04"
+updated: "2026-12-27"
 slug: "java-logging-using-the-java-logging-apis"
-description: "Configure loggers, handlers, and formatters with java.util.logging."
+description: "Trace a message through java.util.logging and enable diagnostics for one package without flooding the console."
 tags: ["Java", "Java Logging", "Logging"]
 originalFeaturedImage: "https://carminedimascio.com/wp-content/uploads/2013/08/javalogging.jpg"
 ---
 
-In this post, we will provide an overview of the Java Logging APIs along with some simple usage examples.
+You set a logger to `FINE`, restart the application and get exactly the same output. So you add a console handler. Now the missing line appears, and every `INFO` message prints twice.
 
-On tap:
+You can reproduce both symptoms with one Java class. The key is to follow a message through two separate decisions. Will the logger create a record? Will a handler publish it?
 
-## 1. Java Logging APIs Overview
+## Reproduce the missing message
 
-**1.1.** Log Levels
-**1.2.** Loggers
-**1.3.** Handlers
-**1.4.** Formatters
-**1.5.** Filters
-
-## 2. The Configuration File
-
-**2.1.** Default Configuration
-
-## 1 Java Logging APIs Overview
-
-The Java Development Kit (JDK) provides a simple logging framework called the Java Logging APIs. The Java Logging APIs were developed to aid in the maintenance and serviceability of software running at customer sites. The following four requirements were key in the creation of the Java Logging APIs.
-
-• Problem diagnosis by end users and system administrators.
-• Problem diagnosis by field service engineers.
-• Returning detailed information for diagnosis by the development team.
-• Problem diagnosis by developers
-
-The Java Logging API is made up of 4 main components:
-
-• **Loggers** - A logger is responsible for allocating a log record and passing the log record to each of its output 'handlers'. It also passes the log record to its parent Logger. (we will describe parent loggers later).
-• **Handlers** - Before publishing a log record, a handler will optionally use a formatter to localize and format a log record.
-• **Formatters** - A formatter's primary responsible is to format a log message e.g. in XML, etc.
-• **Filters** - Filters are optionally used by both Loggers and Handlers, a filter decides whether the logger or handler is interested in a particular log record. NOTE:  **Log Levels** are also used. Filter's are optional and provide customized filtering beyond that of Log Levels.
-
-## 1.1 Log Levels
-
-Define the severity of a log record. Java logging defines seven log levels. Levels can be applied to both Loggers and Handlers.
-The seven levels in descending order are:
-
-• SEVERE (highest value)
-• WARNING
-• INFO
-• CONFIG
-• FINE
-• FINER
-• FINEST (lowest value)
-
-In addition to these Levels,  there exists a level OFF that can be used to turn off logging. There also exists a level ALL that can be used to enable logging. Clients may also create custom log levels by inheriting from Level.
-
-A Log records whose level is greater than or equal to the log Level will be published to the log. For example, setting the Level equal to Level.INFO will publish log records of Level INFO, WARNING, and ERROR.
-
-## 1.2 Logger's
-
-The following code snippet creates a logger.
+Save this as `LogDemo.java`. Use JDK 17 or later with the standard logging defaults. Each run starts a fresh JVM so handler changes don't carry over.
 
 ```java
-import java.util.logging.Logger
-// It is recommended practice to name a logger after its class, however not required.
-// e.g. MyClass.class.getName() instead of "com.wombat.nose"
+import java.util.logging.ConsoleHandler;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
-private final static Logger LOGGER = Logger.getLogger("com.wombat.nose");
-```
+public class LogDemo {
+    private static final Logger log = Logger.getLogger("shop.checkout");
 
-Logger's are hierarchical. For example, the logger above, named, "com.wombat.nose" will inherit attributes from a logger named "com.wombat", "com", and  "" (the root logger). Configuring attributes on an ancestor, or 'parent logger' will affect all descendant loggers. As noted, in section 1.2., Logger's send log records to both its handlers and its 'parent logger'. (Essentially, this means log records are also sent to its parent's handlers).
-
-Logger's may inherit various attributes including:
-
-• Logging level - a Logger will inherit the first non null level in its ancestry
-• Handlers - a Logger will log records to its handles, its parent handers, and so on up its hierarchy
-
-## 1.3 Handlers
-
-A Logger may have multiple handlers. Each of the Logger's handlers will receive a log record from the Logger. The handler will then run the log record through an optional formatter and finally, publish the log record to the log.
-
-Handlers can be turned off by setting handler.setLevel(Level.OFF). Similarly, they are turned on by calling handler.setLevel(...) using some Level other than OFF.
-
-```java
-    Logger logger = Logger.getLogger(MyClass.class.getName());
-
-    // set logger level
-    logger.setLevel(Level.INFO);
-
-    FileHandler fileHandler = new FileHandler("file.log");
-
-    // Set the handler level
-    // NOTE: This setting will ignore INFO records sent by the logger
-    fileHandler.setLevel(Level.WARNING);
-    logger.addHandler(fileHandler);
-```
-
-## 1.4 Formatters
-
-Formatters are used by Handlers to format the output of a log record. To format the handlers output, you can add a formatter to a handler.
-
-```java
-    Logger logger = Logger.getLogger(MyClass.class.getName());
-    logger.setLevel(Level.INFO);
-
-    Handler fileHandler = new FileHandler("file.log");
-    // set the handler's formatter
-    fileHandler.setFormatter(new SimpleFormatter());
-    logger.addHandler(fileHandler);
-```
-
-## 1.5 Filters
-
-In addition to having logging levels, it is also desirable to support a more general filter mechanism, so that application code can attach arbitrary filters to control logging output.
-
-```java
-    Logger logger = Logger.getLogger(MyClass.class.getName());
-    logger.setLevel(Level.INFO);
-    logger.setFilter(new Filter() {
-        public boolean isLoggable(LogRecord log) {
-            boolean shouldPublish= true;
-            // some filter logic
-            return shouldPublish;
+    public static void main(String[] args) {
+        if (args.length > 0) {
+            log.setLevel(Level.FINE);
         }
-    });
-    Handler fileHandler = new FileHandler("file.log");
-    // set the handler's formatter
-    fileHandler.setFormatter(new SimpleFormatter());
-    logger.addHandler(fileHandler);
+        if (args.length > 0 && args[0].equals("duplicate")) {
+            ConsoleHandler extra = new ConsoleHandler();
+            extra.setLevel(Level.FINE);
+            log.addHandler(extra);
+        }
+
+        System.err.println("FINE enabled? " + log.isLoggable(Level.FINE));
+        log.fine(() -> "Looking up shipping rates");
+        log.info("Order accepted");
+        Logger.getLogger("shop.catalog").fine("Loading inventory");
+    }
+}
 ```
 
-## 2. The Configuration File logging.properties
-
-The configuration file is used for simple configuration. It is read by the JVM on startup and thus is used to setup the initial configuration. The initial configuration may specify levels for particular named loggers. The initial configuration may also contain arbitrary properties for use by Handlers or Loggers. By convention these properties should use names starting with the name of the handler class or the name of the main Logger for the subsystem.
-
-The configuration file is found in JRE/lib/logging.properties.
-
-## 2.1. Default Configuration
-
-The default configuration sets the default log level to Level.INFO. It also establishes a ConsoleHandler on the root logger.  The console handle is also configured with Level.INFO and uses the SimpleFormatter. (see default configuration below)
-
-To declaratively disable parent handlers, (including global handlers) for a specific log handler, you can use the following statement in logging.properties:
-
-```
-com.xyz.foo.useParentHandlers=false
+```sh
+javac LogDemo.java
+java LogDemo
+java LogDemo fine
+java LogDemo duplicate
 ```
 
-where com.xyz.foo identifies the specific application's logger.
+Ignore the timestamps. Count how often each message appears.
 
-```
-###########################################################
-# Global properties
-############################################################
+| Argument | FINE enabled? | Shipping lookup | Order accepted |
+| --- | --- | --- | --- |
+| None | false | 0 | 1 |
+| `fine` | true | 0 | 1 |
+| `duplicate` | true | 1 | 2 |
 
-# "handlers" specifies a comma separated list of log Handler
-# classes. These handlers will be installed during VM startup.
-# Note that these classes must be on the system classpath.
-# By default we only configure a ConsoleHandler, which will only
-# show messages at the INFO and above levels.
-handlers= java.util.logging.ConsoleHandler
+Look at the second row. `isLoggable` returns `true`. Where did the message go?
 
-# To also add the FileHandler, use the following line instead.
-#handlers= java.util.logging.FileHandler, java.util.logging.ConsoleHandler
+## Follow the record to the console
 
-# Default global logging level.
-# This specifies which kinds of events are logged across
-# all loggers. For any given facility this global level
-# can be overriden by a facility specific level
-# Note that the ConsoleHandler also has a separate level
-# setting to limit messages printed to the console.
-.level= INFO
+**First run.** The logger named `shop.checkout` has no explicit level. It inherits the nearest configured level in its hierarchy, here `INFO` from the root logger. The logger drops `FINE` before it even calls the lambda that supplies the message.
 
-############################################################
-# Handler specific properties.
-# Describes specific configuration info for Handlers.
-############################################################
+**Second run.** The checkout logger now accepts `FINE` and forwards the record to the root logger's console handler. That handler has its own `INFO` threshold. It drops the record.
 
-# default file output is in user's home directory.
-java.util.logging.FileHandler.pattern = %h/java%u.log
-java.util.logging.FileHandler.limit = 50000
-java.util.logging.FileHandler.count = 1
-java.util.logging.FileHandler.formatter = java.util.logging.XMLFormatter
+**Third run.** The extra handler on `shop.checkout` accepts both messages. By default, the logger also forwards records to its parent's handlers. The root console handler accepts the order confirmation, so you see it twice.
 
-# Limit the message that are printed on the console to INFO and above.
-java.util.logging.ConsoleHandler.level = INFO
-java.util.logging.ConsoleHandler.formatter = java.util.logging.SimpleFormatter
+One detail makes the fix possible. Once the child logger accepts a record, the parent logger's level isn't checked again on the way to its handlers. You can leave the root logger at `INFO` and let its handler print finer detail for checkout.
 
-# Example to customize the SimpleFormatter output format
-# to print one-line log message like this:
-# : [<date/time>]
-#
-# java.util.logging.SimpleFormatter.format=%4$s: %5$s [%1$tc]%n
+## Fix both problems with one configuration file
 
-############################################################
-# Facility specific properties.
-# Provides extra control for each logger.
-############################################################
+Save this as `logging.properties` in the directory containing `LogDemo.class`.
 
-# For example, set the com.xyz.foo logger to only log SEVERE
-# messages:
-com.xyz.foo.level = SEVERE
+```properties
+handlers=java.util.logging.ConsoleHandler
+.level=INFO
+shop.checkout.level=FINE
+java.util.logging.ConsoleHandler.level=FINE
+java.util.logging.ConsoleHandler.formatter=java.util.logging.SimpleFormatter
+java.util.logging.SimpleFormatter.format=%4$s %3$s - %5$s%6$s%n
 ```
 
-Thank you!
+Run without an application argument so the demo skips its extra handler. In your own code, remove the redundant `addHandler` call. A configuration file can't prevent application code from installing another handler later.
+
+```sh
+java -Djava.util.logging.config.file=logging.properties LogDemo
+```
+
+Expected output on standard error:
+
+```text
+FINE enabled? true
+FINE shop.checkout - Looking up shipping rates
+INFO shop.checkout - Order accepted
+```
+
+Why is the inventory message missing? `shop.catalog` still inherits `INFO`. Change `shop.checkout.level` to `shop.level` and run the same command. Both loggers now inherit `FINE` from `shop`. You should see `FINE shop.catalog - Loading inventory` too.
+
+The [SimpleFormatter format string](https://docs.oracle.com/en/java/javase/17/docs/api/java.logging/java/util/logging/SimpleFormatter.html) selects the level, logger name, message and exception. I keep `%6$s` even in examples without exceptions. Omit it and a call like `log.log(Level.WARNING, "Rate lookup failed", ex)` loses its stack trace in the formatted output.
+
+## When you want a separate handler
+
+Suppose checkout needs its own destination. If that destination should be the only one, add `log.setUseParentHandlers(false)` immediately after `log.addHandler(extra)`. Recompile and run `java LogDemo duplicate`. Each checkout message now appears once.
+
+Be careful where you put that line. Turning off forwarding on a logger with no handler of its own can silence it completely. In a library I'd leave that choice to the application.
+
+## Three checks for a real application
+
+- **Redirecting stdout misses the logs.** The standard `ConsoleHandler` writes to standard error. In a POSIX shell, try `java LogDemo >run.log 2>&1` to capture both output streams.
+- **One message is still missing.** Check filters on the originating logger and on each handler. Either can reject a record even when the levels match.
+- **Each test adds another copy.** Look for setup code that calls `addHandler` repeatedly on the same logger. A test that installs its own handler should remove and close it during cleanup.
+
+For more on configuring an application, see [setting Java logging defaults and overriding them with logging.properties](/tech/how-to-programmatically-set-java-logging-defaults-and-override-these-defaults-using-logging-properties/). The [JDK Logger documentation](https://docs.oracle.com/en/java/javase/17/docs/api/java.logging/java/util/logging/Logger.html) covers level inheritance and forwarding in detail.

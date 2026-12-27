@@ -1,115 +1,156 @@
 ---
 ads: true
-title: "Scala Futures by example"
+title: "Scala Futures by example: when can two calls overlap?"
 date: "2015-01-02"
+updated: "2026-12-27"
 slug: "working-with-scala-futures"
-description: "Compose asynchronous operations in Scala using Futures."
+description: "Use a Promise to test when a second call starts, then decide whether it should run if the first one fails."
 tags: ["asynchronous", "Scala"]
 originalFeaturedImage: "https://carminedimascio.com/wp-content/uploads/2014/03/scala-logo.png"
 ---
 
-## What is a Future?
-
-A Future is essentially a placeholder object that is created for a result that does not yet exist. Scala Futures are asynchronous and non-blocking (by default) and are thus often handled with callbacks.
-
-## Hmm. What about 'callback hell'?
-
-Scala Futures are monadic in nature and can be combined, composed, sequenced, and executed concurrently. All of this can be accomplished with Scala in a very simple, yet highly composable manner. In this article, we will see this in action.
-
-## Let's now explore the following scenarios:
-
-- Create/Execute a single Future to perform some computation asynchronously
-- Create/Execute multiple asynchronous computations sequentially
-- Create/Execute multiple asynchronous computations
-- Execute multiple callbacks sequentially
-
-To work with a Scala `Future`, we need an `ExecutionContext`.
-For the purpose of this blog we will always use `global` `ExecutionContext`.
-To do so, simply import the following implicit:
+A page needs a customer's profile and recent orders. Both services take the same customer ID. Suppose each method starts a request when you call it and returns a `Future`. Can the two requests run at the same time?
 
 ```scala
-import ExecutionContext.Implicits.global
+for {
+  profile <- loadProfile(id)
+  orders  <- loadOrders(id)
+} yield (profile, orders)
 ```
 
-Note: Executions contexts are beyond the scope of this blog post.
+This code calls the orders service only after the profile succeeds. If the profile takes 200 ms and orders take 300 ms, the page takes roughly 500 ms to assemble. We had the customer ID from the start. Why did we wait?
 
-## Create a single Future to perform some computation asynchronously
+## Find the hidden dependency
 
-In the example below, we first create a new `Future` that will concatenate a string. In order to handle this future's result, we the register a callback using the `Future`'s `onSuccess` method. `onSuccess` takes a partial function which defines the callback and contains our side-effecting code. In this case, onSuccess will simply print the concatenated string.
-Note that `onSuccess` will be called asynchronously once the `Future` is completed. If the `Future` has completed prior to our call to `onSuccess`, then `onSuccess` will be invoked immediately or scheduled asynchronously.
+For these simple bindings, the compiler translates the expression into the equivalent of this code.
 
 ```scala
-// Create a future
-val future = Future {
-  "My " + "First " + "Future."
-}
-
-// Print the result
-future onSuccess {
-  case _  => println _
+loadProfile(id).flatMap { profile =>
+  loadOrders(id).map { orders =>
+    (profile, orders)
+  }
 }
 ```
 
-Note: This code does not handle faliure. To do so, one can similarly use `onFailure` or `onComplete`.
+Look at where `loadOrders(id)` sits. It's inside the function passed to `flatMap`. That function runs only when the profile succeeds. If the profile fails, we never ask for orders.
 
-## Execute multiple asynchronous computations sequentially
+Use `map` to turn a successful value into another value. Use `flatMap` when the next step itself returns a future. Here `flatMap` gives the caller one future containing the pair instead of a future containing another future.
 
-With the previous example fresh in our minds, let's take a moment to consider how one might execute a series of futures in sequence. A first attempt, might be to simply create each subsequent `Future` within the previous `Future`s' `onSuccess` callback -- effectively nesting futures. Although, such a solution does work, it can be messy and it quickly leads us into the dreaded realm of callback hell! Noooooooo!
-
-Fortunately, Scala provides a far better option. Scala `Future`s are monadic and provide `map`, `flatMap`, and `filter` functions! Because `Future`s are monads they can be used with Scala's *for comprehensions*. Scala for comprehensions are incredibly powerful and capable of taking complex code and transforming into something far more simple and readable.
-
-The code snippet below describes an example of this power. This code creates three `Future`s within a *for comprehension*. The first future, `a`, returns the value `10`. The second future, `b`, takes the result of `a` as input and returns a new result, `a * 2`. The third future, `c`, again takes the result of `a` as input and it returns, `a + 2`. Finally, the *for comprehension* yields a new future which will hold the result `c`.
-
-The result of `resFuture` using the side-effecting `foreach` method. The result printed is `12`.
+## Let independent calls overlap
 
 ```scala
-val resFuture = for {
-  a <- Future(10)
-  b <- Future(a * 2)
-  c <- Future(a + 2)
-  if c > 10 // you can filter too!
-} yield c
-
-resFuture foreach println _
+val profile = loadProfile(id)
+val orders  = loadOrders(id)
+val page    = profile.zip(orders)
 ```
 
-Note the elegant structure of the above code. By using a for comprehension, we do not have to write an ugly nested series of callbacks.
+Now both calls can make progress at once. The method calls start the requests. `zip` combines their results. You could keep the original `for` expression and replace the two method calls with the values `profile` and `orders` to get the same successful pair.
 
-The above code also exhibits a very important characteristic. That is, each `Future` is run after the previous has completed. This is useful at times, but in this particular case, both `b` and `c` could execute concurrently. Let's see how to do that in the next example.
+With enough capacity, the estimate drops to about 300 ms. That's the slower of the two calls. A shared connection or a busy thread pool can still limit concurrency.
 
-## Execute multiple asynchronous computations concurrently
+The distinction matters when reading unfamiliar code. A `Future[A]` represents an eventual value of type `A` or a failure. Writing `Future { work() }` submits work to an `ExecutionContext` when you create the future. A method returning a future might instead hand you a cached result. Check which behavior you have before you move a call.
 
-In this example, we will extend the previous example to ensure `b` and `c` are executed concurrently, yet still executed after its dependency on `a`.
+## Prove the order without a stopwatch
+
+A `Promise` lets us hold the profile request open. We'll count calls to the orders method before and after we complete the profile. The test checks call order directly. The only time limit is a five-second timeout to keep the test from hanging.
+
+Save this standalone example as `Orders.scala`. With Scala 2.13 installed, run `scalac Orders.scala` and then `scala Orders`.
 
 ```scala
-val fa = Future { 10 }
-// execute fa first
-val future = fa.flatMap { a =>
-  // execute fb and fc concurrently
-  val fb = Future(a * 2)
-  val fc = Future(a + 2)
-  for {
-    b <- fb
-    c <- fc
-    if c > 10
-  } yield c
+import java.util.concurrent.atomic.AtomicInteger
+import scala.concurrent.{Await, Future, Promise}
+import scala.concurrent.ExecutionContext.Implicits.global
+import scala.concurrent.duration._
+
+object Orders {
+  def check(overlap: Boolean, fail: Boolean): Unit = {
+    val profile = Promise[String]()
+    val calls = new AtomicInteger(0)
+
+    def loadOrders(): Future[List[Int]] = {
+      calls.incrementAndGet()
+      Future.successful(List(42))
+    }
+
+    val page = if (overlap) {
+      profile.future.zip(loadOrders())
+    } else {
+      for {
+        name   <- profile.future
+        orders <- loadOrders()
+      } yield (name, orders)
+    }
+
+    val before = calls.get()
+    require(before == (if (overlap) 1 else 0))
+
+    val error = new RuntimeException("profile unavailable")
+    if (fail) profile.failure(error)
+    else profile.success("Ada")
+
+    val result = Await.ready(page, 5.seconds).value.get
+    if (fail) require(result.failed.get eq error)
+    else require(result.get == ("Ada", List(42)))
+
+    val after = calls.get()
+    require(after == (if (fail && !overlap) 0 else 1))
+    println(s"overlap=$overlap fail=$fail calls=$before->$after")
+  }
+
+  def main(args: Array[String]): Unit = {
+    for {
+      overlap <- List(false, true)
+      fail    <- List(false, true)
+    } check(overlap, fail)
+  }
 }
-future foreach println _
 ```
 
-Executing futures concurrently within a *for comprehension* is super easy. Simply create the futures first (see `fb` and `fc`. The for comprehension's `yield` will execute once all futures complete. That's it!
+Scala evaluates the argument to `zip` immediately, so `loadOrders()` runs while the promise is still open. In the sequential version the first count stays at zero. The test waits for the combined result before taking the second count.
 
-`Execute multiple callbacks in order after some asynchronous computation`
-Here we will describe how to execute multiple callbacks in a specified order upon a `Future`'s completion. Wait?!?! didn't we already do this in our second example. Sort of. In the second example, we executed multiple Futures in sequence, then had the opportunity to perform some work once they had all completed. In this example, we will invoke multiple callbacks in order after a single Future completes. To do this, we will use `andThen`
+| Calls | Profile result | Before completion | After completion |
+| --- | --- | ---: | ---: |
+| Sequential | Success | 0 | 1 |
+| Sequential | Failure | 0 | 0 |
+| Overlapping | Success | 1 | 1 |
+| Overlapping | Failure | 1 | 1 |
+
+The last row is the cost of saving time on the happy path. We issued an orders request for a page we couldn't assemble. A failed combined future doesn't cancel work we started. If the first call determines whether the user can access the orders, keep the dependency.
+
+I used `Await.ready` so the command-line test could inspect both successful and failed results before exiting. In a request handler I'd return the future and let the framework handle completion.
+
+## Distinguish an empty result from a timeout
+
+Suppose the page can show a profile even when the orders service times out. Returning an empty list on every error would tell the customer they had no orders. Instead, give the caller a way to show “Orders unavailable.”
+
+Back in the service example, assume an implicit `ExecutionContext` is in scope and `loadOrders(id)` returns a `Future[List[Int]]`. If the client reports timeouts with `java.util.concurrent.TimeoutException`, change the orders call like this.
 
 ```scala
-val resFuture = Future { /* eat pancakes */ } andThen {
-  case Failure(e) => // vomit
-} andThen {
-  case _ => // smile happily
-}
+import java.util.concurrent.TimeoutException
 
-resFuture foreach println _
+val recent: Future[Option[List[Int]]] =
+  loadOrders(id).map[Option[List[Int]]](Some(_)).recover {
+    case _: TimeoutException => None
+  }
 ```
 
-In this example we guarantee that `// smile happily` always occurs after `/* eat pancakes */` succeeds or `// vomit`. Note, that if one of the chained `andThen` callbacks throws an exception, that exception is not propagated to the subsequent callbacks. Instead, the subsequent `andThen` callbacks are given the original value of the future.
+Combine the profile with `recent` using `profile.zip(recent)`. Now `Some(Nil)` means the lookup succeeded and returned no orders. `None` means it timed out. Other failures still reach the caller. Configure the deadline in the client. The `recover` call only handles a failure the client reports.
+
+## Run two callbacks in sequence
+
+Two separate `onComplete` callbacks on the same future can run in either order. For ordered side effects, chain `andThen` and use the future it returns.
+
+```scala
+import scala.util.{Failure, Success}
+
+val observed = page.andThen {
+  case Success(_) => println("page ready")
+  case Failure(e) => println(s"page failed: $e")
+}.andThen {
+  case _ => println("page attempt finished")
+}
+```
+
+The second callback receives the original result even if the first throws a nonfatal exception. The execution context reports that exception. If the first callback starts another asynchronous operation, `andThen` doesn't wait for that operation to finish. Use `flatMap` when the next step depends on its success.
+
+For more on scheduling and blocking, see the [Scala guide to Futures and Promises](https://docs.scala-lang.org/overviews/core/futures.html) and the [Scala 2.13 Future API](https://www.scala-lang.org/api/2.13.16/scala/concurrent/Future.html).

@@ -57,6 +57,8 @@ export function build() {
   const posts = fs.readdirSync('src/posts').filter(f => f.endsWith('.md')).map(file => {
     const { data, content } = matter(fs.readFileSync(path.join('src/posts', file), 'utf8'));
     if (!data.title || !data.description || !/^\d{4}-\d{2}-\d{2}$/.test(data.date) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(data.slug)) throw new Error('Invalid front matter in ' + file);
+    if (data.updated !== undefined && (!/^\d{4}-\d{2}-\d{2}$/.test(data.updated) || data.updated < data.date))
+      throw new Error('Invalid revision date in ' + file);
     const tokens = md.parse(content, {}), headings = [], ids = new Map();
     tokens.forEach((token, i) => {
       if (token.type !== 'heading_open') return;
@@ -92,7 +94,7 @@ export function build() {
     return matches.length ? '<nav class="related" aria-label="Related articles"><h2>Related reading</h2><ul>' + matches.map(link).join('') + '</ul></nav>' : '';
   }
   const cards = posts.map((post, i) =>
-    (archive(post) && !archive(posts[i-1] ?? post) ? '<h2 id="archive">Historical archive</h2><p class="profile-intro">From my original blog and Medium, 2013–2019. These articles retain their publication dates and describe the tools available at the time.</p>' : '') +
+    (archive(post) && !archive(posts[i-1] ?? post) ? '<h2 id="archive">Historical archive</h2><p class="profile-intro">From my original blog and Medium, 2013–2019. Articles are sorted by original publication date. Revised tutorials also show when they were updated.</p>' : '') +
     '<article class="post-card"><div class="post-number">' + String(i + 1).padStart(2,'0') + '</div><div class="post-content">' +
     '<div class="post-meta"><time datetime="' + post.date + '">' + formatDate(post.date) + '</time><span>·</span><span>' + post.minutes + ' min read</span></div>' +
     '<h3><a href="' + base + post.slug + '/">' + escape(post.title) + ' <span aria-hidden="true">→</span></a></h3>' +
@@ -117,7 +119,8 @@ export function build() {
     const body = '<div class="article-wrap"><a class="back-link" href="' + base + '#writing">← All articles</a><article><header class="article-header">' +
       '<div class="post-meta"><time datetime="' + post.date + '">' + formatDate(post.date) + '</time><span>·</span><span>' + post.minutes + ' min read</span></div>' +
       '<h1>' + escape(post.title) + '</h1><p class="dek">' + escape(post.summary || post.description) + '</p><div class="tags">' + tags(post) + '</div></header>' +
-      (archive(post) ? '<p class="archive-note">From the ' + post.date.slice(0,4) + ' archive. Examples use the versions available then. <a href="/tech/#writing">Recent writing →</a></p>' : '') +
+      (post.updated ? '<p class="archive-note">Updated <time datetime="' + post.updated + '">' + formatDate(post.updated) + '</time></p>' :
+       archive(post) ? '<p class="archive-note">From the ' + post.date.slice(0,4) + ' archive. Examples use the versions available then. <a href="/tech/#writing">Recent writing →</a></p>' : '') +
       (post.featuredImage ? '<img class="featured-image" src="' + escape(post.featuredImage) + '" alt="' + escape(post.featuredImageAlt || '') + '">' : '') +
       toc + '<div class="prose">' + post.html + '</div></article>' +
       (showAd ? '<aside class="blog-ad" aria-label="Advertisement"><span>Advertisement</span>' +
@@ -125,7 +128,7 @@ export function build() {
       '<script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script></aside>' : '') +
       related(post) + '<div class="article-author"><span class="author-mark">CD.</span><div><strong>Carmine DiMascio</strong><br><a href="' + base + '#profile">View profile and links →</a></div></div></div>';
     write(post.slug + '/index.html', layout({ title: post.title + ' | Carmine DiMascio', description: post.summary || post.description, canonical, article: true, showAd, body,
-      schema: { '@context':'https://schema.org', '@type':'BlogPosting', headline:post.title, description:post.summary || post.description, datePublished:post.date, url:canonical, author:byline } }));
+      schema: { '@context':'https://schema.org', '@type':'BlogPosting', headline:post.title, description:post.summary || post.description, datePublished:post.date, dateModified:post.updated, url:canonical, author:byline } }));
   }
   // A post must be opted in and reviewed. Verify the emitted files, including static utility pages.
   const reviewed = new Set([

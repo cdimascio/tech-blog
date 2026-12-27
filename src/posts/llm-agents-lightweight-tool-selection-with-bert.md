@@ -1,263 +1,190 @@
 ---
 ads: true
-summary: "Explore how BERT embeddings and a lightweight classifier can select tools for conversational agents."
-title: "LLM Chat Agents - Lightweight Tool Selection (with BERT)"
+title: "Tool selection with BERT: when should a chatbot look up an account?"
 date: "2024-01-02"
-description: "This article explores the concept of tools selection--a process that involves understanding a user's intent and subsequently choosing the tool most suitable to handle their request. While an LLM stands as an ideal candidate for this selection process, the inherent costs and high latencies associated with LLM interactions, prompt an exploration of alternatives."
-tags: ["LLM","Agents"]
+updated: "2026-12-27"
+description: "Fine-tune BERT, compare it with a keyword rule and count how often each would send a simple help question to an account service."
+tags: ["LLM", "Agents", "BERT", "Python"]
 slug: "llm-agents-lightweight-tool-selection-with-bert"
 ---
 
-In the realm of conversational systems, Agent architecture serves as the blueprint for crafting intelligent bots, weaving together various elements to shape a human-like conversational experience. Agents typically have access to:
+“What’s my available balance?”
 
-1.  **Knowledge Base** - A set of external datasources, distinct from the Large Language Model (LLM), the knowledge base provides additional information, supplementing the LLMs understanding through in-context learning.
-2.  **Memory** - An agent capability that allows it to persist and recollect information from past interactions, enhancing its contextual awareness.
-3.  **Tools** - A toolkit of skills tailored to specialized tasks, broadening the agent’s capabilities. Tools provide versatility, enabling the agent to, for example, execute an internet search or solve advanced math problems.
+“What does available balance mean?”
 
-Collectively, these components influence agent responses, fostering engaging interactions with users. In contemporary Agent architecture, Large Language Models (LLMs) play a key role, introducing elements of reasoning and understanding that were previously unattainable.
+A rule that looks for *balance* sends both questions to the same tool. Only the first needs the customer's records. A help article can answer the second.
 
+That pair is where I'd start testing a tool selector for a banking chatbot. Can a model pick up on the difference between *my* and *what does … mean*? And how often would it make the same mistake as a much simpler rule?
 
+## Give the classifier one decision
 
-![LLM agent tool selection diagram](/tech/images/bert-classifier.jpg)
+For each question, decide whether the answer requires this customer's records. Use that decision to suggest a tool.
 
-### Tool Selection
+| Question | Label | Example action after routing |
+| --- | --- | --- |
+| What’s the minimum balance for free checking? | 0 | Search public help articles |
+| What’s left in my checking account? | 1 | Look up the customer's balance |
+| Where can I download a statement? | 0 | Search public help articles |
+| Show me my last deposit. | 1 | Look up the customer's transactions |
 
-This article explores the concept of tools selection, a process that entails understanding a user’s intent and choosing the tool most suitable to address their request. While LLMs are an ideal choice tool selection, the inherent costs and considerable latencies (currently) tied to LLM interactions, prompt an exploration of alternatives.
+This example uses synthetic questions and makes no banking calls. It assumes each question fits one of these two categories. A request to transfer money falls outside both, yet the classifier would still assign a label.
 
-This article suggests an approach that restricts expensive LLM interactions to high-stakes scenaios, reserving them for final response generation. It does this through the use of simpler classification-based techniques for tool selection. Although an LLM will perform the task more reliably amongst a broad set of tools, a classifier-based approach can also prove highly effective, presenting a pragrmatic balance between accuracy and efficiency.
+In an application, handle unsupported requests separately. Even a perfect prediction of class 1 leaves two decisions to the application. Which record does the user need? Is this user authorized to see it? Enforce access in the service and retrieve only the requested data.
 
-## The Scenario
+## Measure the keyword rule first
 
-Consider the scenario where we manage a online bank. Integral to our experience is a user-friendly chatbot equipped with access to our customer-help knowledge base and a suite of our read-only Banking APIs. The knowledge base encompasses a variety of documents, including FAQs, customer help documents, and other informative content. Additionally, the Banking API provides a read-only interface capable of listing balances, transactions, and statemants for the account holder. Each of these capabilities is available to the chatbot as a tool, the KnowledgeBaseTool and ListBankingDetailsTool respectively.
-
-Our objective is to ensure the agent makes effective use of its tools, using the KnowledgeBaseTool for all requests, except those corresponding to the user’s account details. To achieve this, we will train a binary classifier. However it is important to note that scenarios with multiple tools can be accommodated through techniques like multi-class classificaiton, such as a one-vs-all classifier or multiple independent binary classifiers.
-
-## The Classifier - BERT
-
-We will use pre-trained BERT embeddings—Bidirectional Encoder Representations, a groundbreaking natural language processing (NLP) technique introduced by Google in 2018. BERT belongs to the Transformer architecture family and can understand and encode contextual nuances of language into its embeddings.
-
-The bidirectional nature of BERT allows it to capture relationships and meanings in language by considering both left and right contexts of a text at all layers of its neural network. This makes BERT a formiddable choice for our classifier, as it is capable of understanding linguistic nuances that help distinguish intent, ultimately, guiding tool selection within our scenario.
-
-## Building the classifier
-
-The goal of the classifier is to ensure that the best tool is selected to handle the user’s request. The tool, ListBankingDetailsTools, is responsible for retrieving banking details by interacting with the Banking API and providing those details as output. The Agent will present the tool’s output as context when prompting the LLM, providing the LLM the information needed to generate its final answer.
-
-The following sections focus on the creation, training, and evaluation of the tool classifier.
-
-### Training data
-
-Training a classifier involves training data, a set of (text, label) pairs, used to help our classifier learn utterances that express the intent to list banking details. We’ll capture these examples in a comma-separated file, `data.csv`.
-
-The file will include positive examples, such as:
-
-```csv
-text,label
-show me my most recent bank statements,show_bank_details
-what's my balance,show_bank_details
-how much money to i have in my account?,show_bank_details
-show recent transactions,show_bank_details
-```
-
-And negative examples, like:
-
-```csv
-text,label
-how do i login?,other
-my atm card isn't working?,other
-where is the closest bank?,other
-```
-
-When constructing our training data, we observe that many of our positive examples convey a “show me” intent and include terms like transactions, balance, statements. Additionally, we will also expect uttarances that lack these terms yet convey a similar intent, like “How much did i spend last month?“. Our classifier must be robust to these utterances. Similar to “Show my statements”, this utterance can be satisifed by invoking the ListBankingDetaisTool to retrieve “recent monthly statements”. The Agent will gather the tool response and include it as context when constructing its prompt to the LLM. The LLM uses the context to generate its final answer. For example, “Based on your last statement, you spent $1037.36 last month”.
-
-BERT is a fantastic fit for this classification case, given its ablity to understand context and meaning. Ultimately, the main goal of the classifier is to choose the best tool.
-
-You might be thinking, sure, but how does the tool know which API to call. For now, let’s keep it simple and assume the ListBankingDetaisTool invokes all three Banking APIs returning all results as output. While the LLM is capable of interpretting all three results, it doesn’t scale well. We can leverage additional techniques to ensure that only the most appropriate API, statement details in this case, is invoked. Such techiques are beyond the scope of this article.
-
-### Tip
-
--   Use an LLM to generate additional positive and negative training examples
-
-## Training the classifier
-
-### Train / Test splits
-
-With our training data constructed, let’s create train test splits. Train-test splits are an important component in the process of training and evaluating machine learning models. The main idea behind these splits is to divide the available dataset into two subsets: one for training the model and the other for evaluating its performance. These subsets are commonly referred to as the training set and the test set. We will hold out `20%` of our data for test, allowing our ability to test the model on these unseen examples.
-
-We’ll use sklearn
+Save the Python blocks in order in `route.py`. This first block runs on its own with `python3.12 route.py`. It prints each mistake so you can see what the counts mean.
 
 ```python
-from sklearn.model_selection import train_test_split
+import re
 
-# 1. Load the data
-data = pd.read_csv("/path/to/data.csv")
-texts = data["text"]
-labels = data["label"]
+cases = [
+    ("What does available balance mean?", 0),
+    ("What is my available balance?", 1),
+    ("Are paper statements free?", 0),
+    ("Show my latest statement.", 1),
+    ("How long does a deposit take to clear?", 0),
+    ("Has my paycheck arrived?", 1),
+    ("Where is the nearest branch?", 0),
+    ("How much do I have left in checking?", 1),
+]
 
-# Create train and test splits
-train_texts, test_texts, train_labels, test_labels = train_test_split(
-    texts,
-    labels,
-    test_size=0.2,
-    random_state=42
+def keyword(text):
+    pattern = r"\b(balance|statements?|transactions?)\b"
+    return int(bool(re.search(pattern, text.lower())))
+
+def report(name, predictions):
+    unnecessary = missed = 0
+    for (text, expected), predicted in zip(cases, predictions, strict=True):
+        if predicted == expected:
+            continue
+        if predicted == 1:
+            unnecessary += 1
+        else:
+            missed += 1
+        print(name, "expected", expected, "got", predicted, text)
+    print(name, "unnecessary lookups:", unnecessary, "missed lookups:", missed)
+
+report("keyword", [keyword(text) for text, _ in cases])
+```
+
+The rule gets four of eight right. It requests two unnecessary lookups for the definition and paper statement questions. It misses two needed lookups for the paycheck and checking questions. These errors have different costs. One sends a public question to a private service. The other sends a customer who needs a specific answer to a general help page.
+
+Keep those counts separate. A rule that always returns 0 would get the same four out of eight right and miss every question that needs account data.
+
+## Fine-tune BERT
+
+BERT reads the words in context. A classification layer turns its representation of the question into two scores. We'll train both the encoder and the new layer. This takes more memory than training just a classifier on fixed embeddings.
+
+Use Python 3.12 in a virtual environment. These commands are for macOS or Linux.
+
+```sh
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install torch transformers
+```
+
+Append this block to `route.py`. The first run downloads the [BERT tokenizer and model weights](https://huggingface.co/google-bert/bert-base-uncased). The example runs on the CPU and needs several gigabytes of free memory.
+
+```python
+import torch
+from transformers import AutoModelForSequenceClassification, AutoTokenizer
+
+train = [
+    ("How do I open an account?", 0),
+    ("Explain pending transactions.", 0),
+    ("When are monthly statements issued?", 0),
+    ("What is the minimum balance?", 0),
+    ("Do you charge for using an ATM?", 0),
+    ("How do I set up direct deposit?", 0),
+    ("List yesterday's transactions.", 1),
+    ("Get my March statement.", 1),
+    ("Tell me my savings balance.", 1),
+    ("Did my rent payment go through?", 1),
+    ("What did I spend at the grocery store?", 1),
+    ("Show the last credit to my account.", 1),
+]
+
+torch.manual_seed(7)
+checkpoint = "google-bert/bert-base-uncased"
+tokenizer = AutoTokenizer.from_pretrained(checkpoint)
+model = AutoModelForSequenceClassification.from_pretrained(
+    checkpoint, num_labels=2, use_safetensors=True
 )
-```
+optimizer = torch.optim.AdamW(model.parameters(), lr=2e-5)
 
-### Vectorize the texts using BERT embeddings
+def encode(texts):
+    return tokenizer(texts, padding=True, truncation=True,
+                     max_length=64, return_tensors="pt")
 
-We use the `bert-base-uncased` pre-trained model to created vectorized embeddings for our `text` examples. Recall that BERTembeddings encode contextual information within its embedding vectors, enabling it to better understand context and the meaning a given text.
-
-**Note** that the same tokenizer is used to create embeddings for texts when traiing our classifier (below) as when tokenizing a user input at inference time.
-
-Below is the code used to create BERT embeddings for our training texts:
-
-```python
-from transformers import BertTokenizer
-
-# Load pre-trained BERT model and tokenizer
-tokenizer = BertTokenizer.from_pretrained('bert-base-uncased')
-train_inputs = tokenizer(
-    train_texts,
-    padding=True,
-    truncation=True,
-    return_tensors='pt')
-```
-
-### Train the BERT classifier
-
-Next, we’ll train our binary classifier to detect whether or not to use the ListBankingDetailsTools. The classifier uses the pre-trained BERT model to create token embeddings. Note that we must the same pre-trained BERT model, `bert-base-uncased` as used to encode our training data above. Additionally, we will use the `BertForSequenceClassification` class with `2` labels to represent our binary classification model.
-
-See the bullets below for an explanation of code blocks, 1-5.
-
-```python
-from transformers import BertForSequenceClassification, AdamW
-from torch.utils.data import DataLoader, TensorDataset
-
-## 1. Model Initialization
-model = BertForSequenceClassification.from_pretrained(
-        'bert-base-uncased',
-        num_labels=2
-    )  # Binary classification, so num_labels=2
-
-## 2. Dataset Preparation
-train_dataset = TensorDataset(
-    train_inputs['input_ids'],
-    train_inputs['attention_mask'],
-    train_labels)
-
-## 3. Data Loader Setup
-train_loader = DataLoader(
-    train_dataset,
-    batch_size=8,
-    shuffle=True)
-
-## 4. Optimizer definition
-optimizer = AdamW(
-    model.parameters(),
-    lr=1e-5)
-
-## 5. Model Training
-epochs = 3
-for epoch in range(epochs):
-    model.train()
-    for batch in train_loader:
-        input_ids, attention_mask, labels = batch
-        optimizer.zero_grad()
-        outputs = model(
-            input_ids,
-            attention_mask=attention_mask,
-            labels=labels)
-        loss = outputs.loss
+model.train()
+for epoch in range(3):
+    order = torch.randperm(len(train)).tolist()
+    for i in range(0, len(order), 4):
+        batch = [train[j] for j in order[i:i + 4]]
+        inputs = encode([text for text, _ in batch])
+        labels = torch.tensor([label for _, label in batch])
+        optimizer.zero_grad(set_to_none=True)
+        loss = model(**inputs, labels=labels).loss
         loss.backward()
         optimizer.step()
 ```
 
-1.  Initializes a pre-trained BERT model for sequence classification with two output labels (binary classification).
-2.  Creates a PyTorch TensorDataset from the training inputs (input IDs and attention mask) and corresponding labels.
-3.  Creates a PyTorch DataLoader to handle batches of training data. Batches of size `8` are used, and the data is shuffled during each epoch.
-4.  Defines the optimizer (AdamW) with a fairly high learning rate of `1e-5` due to our small number of epochs, for updating the model parameters during training.
-5.  Loops over the specified number of epochs, setting the model to training mode. Iterates through batches of training data, computes the model’s output, calculates the loss, and performs backpropagation with gradient descent to update the model parameters.
+A warning about newly initialized classifier weights is expected. The pretrained checkpoint hasn't learned our labels. Each pass over 12 examples takes three batches of four. That's nine updates in all, enough to exercise the training loop. Don't expect reliable predictions from so little data.
 
-## Evaluate the classifier
+## Compare mistakes on the same questions
 
-At this point in our classifier development, we shift focus to assessing the model’s performance. The evaluation process involves testing the classifier on previously held out test data—examples not seen during training. The unseen examples are input into are model to determine the accuracy of its predictions. Accuracy is used to meansure well our classifier correctly predicts the label for each unseen example.
+Append this block and run `python route.py`. It turns off training behavior such as dropout, skips gradient tracking and converts the two raw scores into a pair of numbers that sum to one. Column 1 corresponds to the account lookup label we assigned during training.
 
 ```python
-import torch
-from sklearn.metrics import accuracy_score
-
-# 1. Tokenize the test texts
-test_inputs = tokenizer(
-    test_texts,
-    padding=True,
-    truncation=True,
-    return_tensors='pt')
-
-# 2. Evaluate the model on the test set
 model.eval()
-with torch.no_grad():
-    logits = model(
-        test_inputs['input_ids'],
-        attention_mask=test_inputs['attention_mask']
-    ).logits
+with torch.inference_mode():
+    inputs = encode([text for text, _ in cases])
+    scores = model(**inputs).logits.softmax(dim=-1)[:, 1].tolist()
 
-# 3. Compte predictions and output accuracy
-predictions = torch.argmax(logits, dim=1)
-accuracy = accuracy_score(test_labels, predictions.numpy())
-print(f"Accuracy on the test set: {accuracy:.2f}")
+report("bert", [int(score >= 0.5) for score in scores])
+for (text, _), score in zip(cases, scores, strict=True):
+    print(f"{score:.3f}", text)
 ```
 
-1.  Converts each text in the test set into a vector embedding
-2.  Sets the model to evaluation mode and disable gradients (since we will not be updating the model’s weights), and computes the raw (un-normalized) scores for row (and class).
-3.  Converts logits to the predicted class, then outputs accuracy. Logits will have form
+Here's what happened in one CPU run with Python 3.12.6, PyTorch 2.5.1 and Transformers 4.47.1. Scores can vary across platforms and library versions.
+
+| Router | Correct | Unnecessary lookups | Missed lookups |
+| --- | ---: | ---: | ---: |
+| Keyword rule | 4 of 8 | 2 | 2 |
+| BERT at 0.5 | 5 of 8 | 0 | 3 |
+
+BERT got one more answer right but missed three of the four questions that needed account data. Look at the opening pair. The definition scored 0.363 and the customer's balance request scored 0.388. Both went to help. The keyword rule made the opposite mistake and sent both to the account service.
+
+In `train`, replace the first help example and the first account example with `("What is an overdraft fee?", 0)` and `("Was I charged an overdraft fee yesterday?", 1)`. That keeps the batch count and class balance fixed. Run the script again. In a second run with that change, the balance scores moved to 0.324 and 0.364. None of the eight decisions changed.
+
+Once you use these eight cases to guide changes, they're development examples. Save a fresh set for your final comparison. Keep paraphrases of the same question in the same split so a near copy of a training example can't inflate your results.
+
+## When to ask a follow-up
+
+“Can I see my statements?” could mean “Is that feature available?” or “Open my statements.” Give the router a third option. Ask which one the customer wants.
+
+Restore the original training examples, append this final block to `route.py` and run `python route.py` again.
 
 ```python
-tensor([
-  [ 0.6418,  0.0498],
-  [-0.1198,  0.9538],
-  [-0.4276,  0.6776],
-  [ 0.7586, -0.3332],
-  ...
-  [-0.0584,  0.8782],
-  [-0.1820,  0.4000],
-  [-0.1534,  0.9564]
-])
+def route(score):
+    if score >= 0.8:
+        return "suggest account lookup"
+    if score <= 0.2:
+        return "search help"
+    return "ask for clarification"
+
+question = "Can I see my statements?"
+with torch.inference_mode():
+    logits = model(**encode([question])).logits
+    score = logits.softmax(dim=-1)[0, 1].item()
+print(route(score), score, question)
 ```
 
-and prediction is converted to
+The model trained on the original examples scored this question 0.483, so the chatbot would ask. The catch? All eight earlier scores also fell between 0.2 and 0.8. We'd ask everyone, even the customer looking for the nearest branch.
 
-```text
-tensor([0, 1, 1, 0, ... 1, 1, 1])
-```
+Choose thresholds on validation data. A score of 0.8 doesn't establish that the model is right 80% of the time. With just these examples, I'd keep both routers in development.
 
-## Use the classifier
+Before deploying, I'd compare both approaches on representative held-out questions. Count unnecessary lookups, missed lookups and clarifications per 100 questions. Measure the 95th percentile routing time including tokenization. If the keyword rule makes fewer costly mistakes and runs faster, I'd ship the rule.
 
-Now that we have trained and evaluated our tools classifier, let’s use it to make predictions on the best tool to handle a user inputs.
-
-```python
-# 1. Tokenize the user input
-text = "show me my account balance"
-input_ids = tokenizer.encode(
-    text,
-    add_special_tokens=True,
-    padding=True,
-    truncation=True,
-    return_tensors='pt')
-
-# 2. Make the prediction
-model.eval()
-with torch.no_grad():
-    logits = model(input_ids).logits
-
-# Get the predicted class (1 or 0)
-prediction = torch.argmax(logits, dim=1).item()
-
-print(prediction)
-```
-
-In this example, we take a user input text, tokenize it using the same tokenizer used during training, and then pass it through the trained model.
-
-The model predicts a 1 indicating the Agent should use the ListBankingDetailsTool!
-
-## Conclusion
-
-In summary, an LLMs ability to reason and understand text, undoubtedly makes them an ideal candidate for tool selection, however their inherent costs and high latency can pose challenges in real-world conversational systems. We have presented an alternative approach, leveraging BERT embeddings and a lightweight classifier for efficient low-latency tool selection. While an LLM may perform that task more reliably, classifiers can prove highly effective given the right circumstances.
+For a larger training pipeline, see the [Hugging Face sequence classification guide](https://huggingface.co/docs/transformers/tasks/sequence_classification).

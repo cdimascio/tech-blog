@@ -1,149 +1,137 @@
 ---
 ads: true
-title: "Applying the Builder Pattern"
+title: "The Java Builder pattern for expression trees and text"
 date: "2014-02-18"
 slug: "applying-the-builder-pattern"
-description: "Construct complex Java objects step by step with a builder."
-tags: ["builder pattern", "design patterns", "factory pattern", "Java", "Patterns"]
+description: "Build an expression tree and a printable formula from the same Java code. A subtraction test catches a bug that addition hides."
+tags: ["Java", "Builder pattern", "Design patterns"]
 originalFeaturedImage: "https://carminedimascio.com/wp-content/uploads/2014/02/lego3.jpg"
 featuredImage: "/tech/images/archive/builder.png"
 featuredImageAlt: "Modular building sections above an assembled house"
+updated: "2026-12-27"
 ---
 
-The **Builder Pattern** is a design pattern used to separate the construction of a complex object from its representation, so that the same construction process can be used to create different representations. [1]
+The first version of this tree builder used a stack to keep track of child nodes. To see how easy it is to reverse two children, try evaluating `10 - (3 + 2)` with a stack.
 
-## Usage
+You push `10`, then the result of `3 + 2`. The first value you pop is `5`. Treat it as the left operand and you get `-5`. A test that only adds numbers would miss that bug.
 
-The Builder pattern is useful for constructing complex objects. It enables one to build a complex object without exposing the details of the object's parts or how the object's parts are assembled. Also, as noted previously, the Builder pattern allows for the creation of different representations of the same object via the same construction process.
+Let's make the order explicit. We'll use the same steps to build a tree we can evaluate and a formula we can print.
 
-A major difference between the *Builder pattern* and the widely used *Factory pattern* is that the *Builder pattern* *builds up* an object in a *step by step* manner. Then, as a final explicit step, the builder returns the object. Objects created using the *Factory pattern* are not built in a step wise manner, instead an object is returned immediately upon creation.
+## Describe the expression once
 
-## Components
-
-The Builder pattern contains the following components:
-
-- Builder - Defines the interface used to build a *Product*
-- Concrete Builder - Constructs, assembles, a maintains a representation of a *Product*
-- Director - Builds a *Product* using the *Builder*
-- Product - the object that is created by the *Builder*
-
-## Applying the Builder Pattern
-
-Let's look at how we can use the Builder Pattern to create various representations of a Tree. To do so, we will create a few classes:
-
-- TreeBuilder - interface for building Trees
-- BinaryTreeBuilder - a concrete builder used to create Binary Trees
-- Tree - the object created by TreeBuilder
-- BinaryTree - a specialized Tree, Binary tree
-
-Using the components described above, we will implement a simple binary tree Builder using a slightly altered Builder pattern (one that veers slightly from that described by the Gang of Four). Below, you will find implementations of the classes required to implement our binary tree builder. Once all of our builder components are in place, we will use our builder to construct a binary tree via code similar to the following:
+The shape of the expression fits in one method.
 
 ```java
-    TreeBuilder b = BinaryTreeBuilder.getBuilder();
-    // Build the tree
-    b = b.root("root",
-                b.inner("level_1_left",
-                        b.inner("level_2_left",
-                                b.leaf("level_3_left_leaf"),
-                                b.inner("level_3_right",
-                                        b.leaf("level_4_left_leaf"),
-                                        b.leaf("level_4_right_leaf"))),
-                        b.leaf("level_2_right_leaf")),
-                b.leaf("level_1_right_leaf"));
-    // Create the tree
-    Tree tree = b.build();
-```
-
-The above code corresponds to our *Director*.
-The above builder is also quite neat! Not only are we able to build a variety of binary tree representations, but we are also able to visualize our tree simply by looking at the builder code that defines it. Neat! Of course, with larger trees, this visualization quickly loses its effectiveness, but for the purpose of this blog entry, our builder provides a fun example :-D
-
-Okay, so we've agreed that this example is a bit contrived, but it is clear from the example that the Builder pattern provides great flexibility when building and constructing complex objects, like our Tree.
-
-With that said, let's start implementing our builder.
-First, our *Builder interface* `TreeBuilder`:
-
-```java
-public interface TreeBuilder<T> {
-    public TreeBuilder<T> root(T data, List<TreeBuilder<T>> builders);
-    public TreeBuilder<T> inner(T data, List<TreeBuilder<T>> builders);
-    public TreeBuilder<T> leaf(T data, List<TreeBuilder<T>> builders);
+static <T> T expression(Builder<T> b) {
+    return b.subtract(b.number(10), b.add(b.number(3), b.number(2)));
 }
 ```
 
-Next, we implement a *Concrete Builder* for Binary Trees, `BinaryTreeBuilder`.
+Read it from the outside in. The root is a subtraction. Its left child is a number. Its right child is an addition.
+
+In the terminology of *Design Patterns* by Gamma, Helm, Johnson and Vlissides, `expression` plays the **director**. It knows the steps. Each **builder** decides what each step produces.
+
+This is a stateless variation on Builder. Each method returns a finished piece. The caller passes those pieces directly to the next method as left and right arguments. There's no shared stack or final `build()` call.
+
+## Run both builders
+
+Save this complete example as `Expressions.java`. It uses records and a sealed interface, so use JDK 17 or later.
 
 ```java
-public class BinaryTreeBuilder implements TreeBuilder {
-    private Node root;
-    private final Stack<Node> nodes = new Stack<>();
-
-    public static BinaryTreeBuilder getBuilder() {
-        return new BinaryTreeBuilder();
+public class Expressions {
+    interface Builder<T> {
+        T number(int value);
+        T add(T left, T right);
+        T subtract(T left, T right);
     }
 
-    public <T> TreeBuilder root(T data, TreeBuilder... builders) {
-        return inner(data, builders);
+    static <T> T expression(Builder<T> b) {
+        return b.subtract(b.number(10), b.add(b.number(3), b.number(2)));
     }
 
-    public <T> TreeBuilder inner(T data, TreeBuilder... builders) {
-        if (builders.length != 2) {
-            throw new IllegalArgumentException("Must specify builders for both child nodes");
+    sealed interface Expr permits Num, Add, Sub {
+        int value();
+    }
+
+    record Num(int value) implements Expr {}
+
+    record Add(Expr left, Expr right) implements Expr {
+        public int value() {
+            return left.value() + right.value();
         }
-
-        Node node = new Node(data);
-        List<Node> children = new ArrayList<>();
-        children.add(nodes.pop()); // right
-        children.add(nodes.pop()); // left
-        node.setChildren(children);
-
-        nodes.push(node);
-        root = node;
-        return this;
     }
 
-    public <T> TreeBuilder leaf(T data) {
-        nodes.push(new Node(data));
-        return this;
-    }
-
-    public TreeBuilder nil() {
-        return null;
-    }
-
-    public Tree build() {
-        return new Tree(root);
-    }
-
-    @Override
-    public String toString() {
-        if (root == null) {
-            return nodes.toString();
+    record Sub(Expr left, Expr right) implements Expr {
+        public int value() {
+            return left.value() - right.value();
         }
-        return "root: "+root.getData();
     }
 
-    private BinaryTreeBuilder() {
+    static class TreeBuilder implements Builder<Expr> {
+        public Expr number(int n) { return new Num(n); }
+        public Expr add(Expr l, Expr r) { return new Add(l, r); }
+        public Expr subtract(Expr l, Expr r) { return new Sub(l, r); }
     }
-```
 
-Finally, our we implement our *Product* component, the `Tree`.
+    static class TextBuilder implements Builder<String> {
+        public String number(int n) { return Integer.toString(n); }
+        public String add(String l, String r) { return "(" + l + " + " + r + ")"; }
+        public String subtract(String l, String r) { return "(" + l + " - " + r + ")"; }
+    }
 
-```java
-public class Tree {
+    public static void main(String[] args) {
+        Expr tree = expression(new TreeBuilder());
+        String text = expression(new TextBuilder());
 
-	private final Node root;
-	Tree(Node root) {
-		this.root = root;
-	}
-
-	public Node getRoot() {
-		return root;
-	}
+        Expr expected = new Sub(new Num(10), new Add(new Num(3), new Num(2)));
+        if (!tree.equals(expected)) throw new AssertionError(tree);
+        if (tree.value() != 5) throw new AssertionError(tree);
+        if (!text.equals("(10 - (3 + 2))")) throw new AssertionError(text);
+        System.out.println(text + " = " + tree.value());
+    }
 }
 ```
 
-## Thank You!
+```sh
+java Expressions.java
+```
 
-## References:
+You should see `(10 - (3 + 2)) = 5`. The three checks run even when Java assertions are disabled.
 
-[1] Design Patterns Elements of Reusable Object-Oriented Software - Gang of Four - Addison-Wesley
+## What the type parameter buys us
+
+With `TreeBuilder`, `T` is an `Expr`. With `TextBuilder`, it's a `String`. The same method calls produce different results.
+
+| Step | TreeBuilder | TextBuilder |
+| --- | --- | --- |
+| Read 10 | `Num(10)` | `"10"` |
+| Add 3 and 2 | `Add(Num(3), Num(2))` | `"(3 + 2)"` |
+| Subtract | A `Sub` node with two children | `"(10 - (3 + 2))"` |
+
+The tree column uses shorthand for the nodes. Java generates the `value()` accessor for the `Num` record. The two other records implement `value()` by evaluating their children.
+
+The text builder never allocates an `Expr`. It puts parentheses around every operation, so it doesn't need to know which operators take precedence.
+
+The signature `T subtract(T left, T right)` also rules out a mistake my old variable-length argument list allowed. Try calling it with one child. The compiler catches it before the builder runs.
+
+## Make the bug visible
+
+Change `new Sub(l, r)` to `new Sub(r, l)` in `TreeBuilder` and run the file again. The first check fails. Java records compare their components. The expected left child is a `Num`, but the actual left child is now an `Add`.
+
+Restore that line. Now change the return statement in `expression` to build `(10 - 3) - 2`.
+
+```java
+return b.subtract(b.subtract(b.number(10), b.number(3)), b.number(2));
+```
+
+Both formulas evaluate to `5`. The structural check still catches the change. Comment out just that check and run again. The numeric check passes, then the text check fails because the director also gave the text builder a different formula.
+
+That's the reason for three checks. The tree check verifies structure, the numeric check verifies evaluation and the string check verifies formatting.
+
+## When I'd skip the builder
+
+If all I needed was the tree, I'd write `new Sub(new Num(10), new Add(new Num(3), new Num(2)))` and stop there. The extra interface pays for itself when the same construction steps need different results.
+
+The tradeoff is how often the operations change. Adding multiplication means editing the interface and every builder. Adding a new representation leaves the existing code alone.
+
+Try implementing a `Builder<Integer>` that counts nodes. Return `1` for a number and `1 + left + right` for either operation. The original expression should give you five nodes.
