@@ -1,6 +1,6 @@
 ---
 title: "Validate requests and responses in Node.js with Express 5 and OpenAPI 3.1"
-date: "2026-12-28"
+date: "2026-12-31"
 slug: "express-openapi-validator-tutorial"
 description: "Use express-openapi-validator to catch bad requests and a subtler bug in a Pets API that returns a private field in an HTTP 200 response."
 tags: ["OpenAPI", "Express", "Node.js", "JavaScript"]

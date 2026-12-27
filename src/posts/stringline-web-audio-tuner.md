@@ -1,6 +1,6 @@
 ---
 title: "Building a guitar tuner with Web Audio"
-date: "2026-12-27"
+date: "2026-12-29"
 slug: "stringline-web-audio-tuner"
 description: "Inside Stringline’s pitch detector, from a plucked low E to a steady reading in cents. Includes a repeatable test without a microphone."
 tags: ["Web Audio", "JavaScript", "Stringline"]
