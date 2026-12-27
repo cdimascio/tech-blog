@@ -17,9 +17,9 @@ These days users have so many accounts... Google, Facebook, Twitter, LinkedIn, e
 
 In this tutorial, I use the following 'Tools and Frameworks'
 
-- [Glassfish 4.0](https://glassfish.java.net/) - Java application server
+- [Glassfish 4.0](https://glassfish.org/) - Java application server
 - [Apache OLTU](http://oltu.apache.org/) - Apache OAuth implementation
-- [JsonToken](https://code.google.com/p/jsontoken/) - Sign and Verify datastructures
+- [JsonToken](https://code.google.com/archive/p/jsontoken/) - Sign and Verify datastructures
 
 Prerequisites
 *Register your application with [Google Developers Console](https://cloud.google.com/console/project)*

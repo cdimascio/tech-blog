@@ -11,7 +11,7 @@ originalFeaturedImage: "https://carminedimascio.com/wp-content/uploads/2014/03/m
 
 Merge sort is a *divide and conquer* algorithm that sorts objects in O(n log n) time. Merge sort begins by dividing the input list into two sublists, and then continues to divide each subsequent sublist until we are left with a bunch of sublists that each contain one element. Each one element list is considered *sorted*. Next, Merge sort conquers each sorted sublist by repeatedly merging adjacent sorted sublists This creates bigger and bigger sorted sublists. Once all sublists are merged, the result is the final sorted list.
 
-For an animated example, see [Wikimedia Commons](http://commons.wikimedia.org/wiki/File:Merge-sort-example-300px.gif).
+For an animated example, see [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Merge-sort-example-300px.gif).
 
 ![Reconstruction — Merge sort of 4, 1, 3, 2. Input → 4 1 3 2. Split into pairs → 4 1 3 2. Four singletons → 4 1 3 2. Merge each pair → 1 4 2 3. Merge both halves → 1 2 3 4](/tech/images/archive/merge-sort.svg)
 

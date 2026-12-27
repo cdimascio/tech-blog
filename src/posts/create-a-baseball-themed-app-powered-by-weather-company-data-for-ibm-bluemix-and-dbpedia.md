@@ -9,10 +9,12 @@ featuredImage: "/tech/images/archive/ballpark.png"
 featuredImageAlt: "A baseball stadium under rain clouds and weather contours"
 ---
 
-Last summer, I wrote an [article](https://www.ibm.com/developerworks/cloud/library/cl-bluemix-baseball-app-insights-for-weather-dbpedia-trs/index.html) on developerWorks describing how to use the IBM Bluemix Weather Data service in combination with DbPedia to render a variety of information about Major League Baseball parks.
+I wrote a developerWorks article about combining Major League Baseball park data from DBpedia with local weather from IBM Bluemix. The [ballparks source code](https://github.com/cdimascio/ballparks) preserves the original React and Node.js project.
 
-The article takes you through the process of building a baseball-theme application on IBM Bluemix using the IBM Weather Data service, DbPedia, SPARQL, React.js, and Node.js.
+## Two kinds of data, two refresh schedules
 
-[Check it out here](https://www.ibm.com/developerworks/cloud/library/cl-bluemix-baseball-app-insights-for-weather-dbpedia-trs/index.html) and let me know your thoughts
+The useful design question is how to connect a place to an observation. A stadium name works for the fan choosing a ballpark. A weather lookup needs a location. A SPARQL query can supply the coordinates for a park, which in turn give the application a way to request local conditions.
 
-Get the [code](https://github.com/cdimascio/ballparks).
+If you rebuild this example, keep the park record separate from the weather reading. A park can change names without moving, while a temperature can change before the end of an inning. Cache the park coordinates by a stable identifier and timestamp the weather independently.
+
+Try loading a park with the weather lookup disabled. A fan should still see the stadium information. A missing temperature should have its own state, since zero is a perfectly valid reading.

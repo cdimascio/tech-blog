@@ -10,12 +10,12 @@ Minification is definitely not rocket science.
 
 You just need a few simple tools...
 
-- [cat](http://unixhelp.ed.ac.uk/CGI/man-cgi?cat) or [type](http://www.microsoft.com/resources/documentation/windows/xp/all/proddocs/en-us/ntcmds.mspx?mfr=true) - to concatenate files. (type for Windows users)
+- [cat](https://www.gnu.org/software/coreutils/manual/html_node/cat-invocation.html) or [type](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/type) - to concatenate files. (type for Windows users)
 - [minifier](https://www.npmjs.com/package/minifier) - a js minifier (there are many, if you don't fancy minifier)
 
 Setting up the tools is easy...
 
-- `cat` / `type -`Nothing to do!
+- `cat` and `type` come with their respective shells or systems.
 - `minifier` - Simply Run:  `npm install -g minifier`
 
 *>>Don't have npm!?!? It ships with Node.js. Get it [here](http://nodejs.org/download/)!<<*

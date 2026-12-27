@@ -7,18 +7,18 @@ tags: ["Scala"]
 originalFeaturedImage: "https://carminedimascio.com/wp-content/uploads/2015/06/zeppelin-logo-blue.png"
 ---
 
-[Apache Zeppelin](http://zeppelin-project.org/) is an awesome web based notebook that allows for interactive data analytics. It is architected to be language agnostic and (as of today) supports Scala (with Apache Spark), SparkSQL, Markdown and Shell.
+[Apache Zeppelin](https://zeppelin.apache.org/) is an awesome web based notebook that allows for interactive data analytics. It is architected to be language agnostic and (as of today) supports Scala (with Apache Spark), SparkSQL, Markdown and Shell.
 
-In this post, we will describe how to configure a  [Zeppelin](http://zeppelin-project.org/) notebook Server with SSL
+In this post, we will describe how to configure a  [Zeppelin](https://zeppelin.apache.org/) notebook Server with SSL
 
 Here is how to do it simply...
 
 ## First Install Zeppelin
 
-- [Install Zeppelin](https://github.com/apache/incubator-zeppelin)
-- git clone https://github.com/apache/incubator-zeppelin.git
+- [Install Zeppelin](https://github.com/apache/zeppelin)
+- `git clone https://github.com/apache/zeppelin.git`
 - mvn clean package -Pspark-1.4 -Dhadoop.version=2.2.0 -Phadoop-2.2 -DskipTests
-- Note that, eventually, binaries will be available [here](http://zeppelin-project.org/download.html)
+- [Zeppelin downloads](https://zeppelin.apache.org/download.html)
 
 
 

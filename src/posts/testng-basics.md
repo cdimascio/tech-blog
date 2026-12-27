@@ -120,8 +120,6 @@ TestNG provides a lot of granularity when running Tests in parallel. To take adv
 - `parallel="classes"`: All test methods in the same class run in the same thread, but each class will be run in a separate thread.
 - `parallel="instances"`: TestNG will run all the methods in the same instance in the same thread, but two methods on two different instances will be running in different threads.
 
-There are a number of ways of running TestNG tests and test suites. Above we saw how to run them using the java command line. Below is an example of using the Eclipse TetsNG plugin to run our sample TestNG test above. Notice that the failure message is displayed by TestNG.
+## Reading the failure
 
----img---
-
-Thanks!
+Run the class in Eclipse with **Run As → TestNG Test**. Select `testSomething` in the results and look for `Not yet implemented`. The call to `fail` produces that message deliberately. Replace it with an assertion against the code under test before treating this suite as a passing build.

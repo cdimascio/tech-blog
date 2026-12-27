@@ -6,13 +6,6 @@ description: "A Cambridge meetup on building applications with Watson on Bluemix
 tags: ["Bluemix", "Watson"]
 ---
 
-I am speaking at the [Bluemix Meetup,](http://www.meetup.com/Bluemix-Developers-in-Cambridge/events/210238722/) ['What will you do with Watson'](http://www.meetup.com/Bluemix-Developers-in-Cambridge/events/210238722/) on Wednesday, November 12 at 6pm at the IBM Innovation Center in Cambridge, MA.
+On November 12, 2014, I was scheduled to speak at the IBM Innovation Center in Cambridge, Massachusetts, about building applications with Watson on Bluemix.
 
-During the talk I will present the following topics:
-
-- Overview of Bluemix
-- Overview of the Watson beta services currently available on Bluemix
-- Demo: How to create a Watson based app on Bluemix
-- Demo: Watson app
-
-More details [here](http://www.meetup.com/Bluemix-Developers-in-Cambridge/events/210238722/)
+The meetup agenda covered the Bluemix platform, the Watson beta services available at the time and a demo of a Watson application. For context, see the [question answering project I co-wrote with Swami Chandrasekaran](/tech/create-a-natural-language-question-answering-system-with-ibm-watson-on-bluemix/).

@@ -74,7 +74,25 @@ export function build() {
   fs.mkdirSync(output, { recursive: true });
   fs.cpSync('public', output, { recursive: true });
   const write = (file, text) => { const target = path.join(output, file); fs.mkdirSync(path.dirname(target), { recursive: true }); fs.writeFileSync(target, text); };
+  const archive = post => post.date < '2020-01-01';
+  const topics = [
+    ['API design', /OpenAPI|REST|Swagger|Express/i],
+    ['Java & Kotlin', /^(Java|Kotlin|JVM)$/i],
+    ['Scala', /Scala|PlayFramework/i],
+    ['JavaScript', /JavaScript|Node.js|ReactNative/i],
+    ['Testing', /test|JUnit|Specs2/i],
+  ];
+  const link = post => '<li><a href="' + base + post.slug + '/">' + escape(post.title) + '</a></li>';
+  const browse = '<details class="browse"><summary>Browse by topic</summary>' + topics.map(([label, pattern]) =>
+    '<h3>' + label + '</h3><ul>' + posts.filter(p => p.tags.some(t => pattern.test(t))).map(link).join('') + '</ul>').join('') + '</details>';
+  function related(post) {
+    const tags = post.tags.map(tag => tag.toLowerCase());
+    const score = other => other.tags.filter(tag => tags.includes(tag.toLowerCase())).length;
+    const matches = posts.filter(p => p !== post && score(p)).sort((a,b) => score(b)-score(a)).slice(0,2);
+    return matches.length ? '<nav class="related" aria-label="Related articles"><h2>Related reading</h2><ul>' + matches.map(link).join('') + '</ul></nav>' : '';
+  }
   const cards = posts.map((post, i) =>
+    (archive(post) && !archive(posts[i-1] ?? post) ? '<h2 id="archive">Historical archive</h2><p class="profile-intro">From my original blog, 2013–2019. These articles retain their publication dates and describe the tools available at the time.</p>' : '') +
     '<article class="post-card"><div class="post-number">' + String(i + 1).padStart(2,'0') + '</div><div class="post-content">' +
     '<div class="post-meta"><time datetime="' + post.date + '">' + formatDate(post.date) + '</time><span>·</span><span>' + post.minutes + ' min read</span></div>' +
     '<h3><a href="' + base + post.slug + '/">' + escape(post.title) + ' <span aria-hidden="true">→</span></a></h3>' +
@@ -85,8 +103,8 @@ export function build() {
     '<div class="hero-actions"><a class="text-action" href="#writing">Explore writing <span aria-hidden="true">↓</span></a><a class="text-action" href="' + resume + '">View résumé ' + arrow + '</a></div></div>' +
     '<div class="hero-visual"><div class="visual-top"><span>FIELD STUDY</span><span>FIG. 01</span></div>' + fieldArt() +
     '<div class="visual-bottom"><span>● &nbsp; SIGNAL / SYSTEMS</span><span>3D MESH</span></div></div></section>' +
-    '<div class="content-grid"><section id="writing" class="writing" aria-labelledby="writing-title"><div class="section-heading"><div><p class="kicker">THE ARCHIVE</p><h2 id="writing-title">Engineering notes</h2></div><span class="count">' + posts.length + ' articles</span></div>' + cards + '</section>' +
-    '<aside id="profile" class="profile-panel" aria-labelledby="profile-title"><p class="kicker">PROFILE</p><h2 id="profile-title">Find me</h2><p class="profile-intro">Code, professional work, writing, and music.</p><div class="profile-links">' + profileLinks() + '</div></aside></div></div>';
+    '<div class="content-grid"><section id="writing" class="writing" aria-labelledby="writing-title"><div class="section-heading"><div><p class="kicker">SELECTED WORK &amp; ARCHIVE</p><h2 id="writing-title">Engineering notes</h2></div><span class="count">' + posts.length + ' articles</span></div>' + browse + '<p class="profile-intro"><a href="#archive">Jump to the historical archive ↓</a></p>' + cards + '</section>' +
+    '<aside id="profile" class="profile-panel" aria-labelledby="profile-title"><p class="kicker">PROFILE</p><h2 id="profile-title">About me</h2><p class="profile-intro">I’m Carmine DiMascio, maintainer of <a href="https://github.com/cdimascio/express-openapi-validator">express-openapi-validator</a> and creator of <a href="/tuner/">Stringline</a>. I perform as <a href="/">Ravello</a> in Boston.</p><div class="profile-links">' + profileLinks() + '</div></aside></div></div>';
   write('index.html', layout({ title: 'Carmine DiMascio | Technical Portfolio & Engineering Notes',
     description: 'Carmine DiMascio’s technical portfolio and engineering notes on distributed systems, applied AI, and developer tools.',
     canonical: origin + base, body: home, schema: { '@context':'https://schema.org', '@type':'ProfilePage', url:origin + base, mainEntity:byline } }));
@@ -99,14 +117,37 @@ export function build() {
     const body = '<div class="article-wrap"><a class="back-link" href="' + base + '#writing">← All articles</a><article><header class="article-header">' +
       '<div class="post-meta"><time datetime="' + post.date + '">' + formatDate(post.date) + '</time><span>·</span><span>' + post.minutes + ' min read</span></div>' +
       '<h1>' + escape(post.title) + '</h1><p class="dek">' + escape(post.summary || post.description) + '</p><div class="tags">' + tags(post) + '</div></header>' +
+      (archive(post) ? '<p class="archive-note">From the ' + post.date.slice(0,4) + ' archive. Examples use the versions available then. <a href="/tech/#writing">Recent writing →</a></p>' : '') +
       (post.featuredImage ? '<img class="featured-image" src="' + escape(post.featuredImage) + '" alt="' + escape(post.featuredImageAlt || '') + '">' : '') +
       toc + '<div class="prose">' + post.html + '</div></article>' +
       (showAd ? '<aside class="blog-ad" aria-label="Advertisement"><span>Advertisement</span>' +
       '<ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3550462089051925" data-ad-slot="5703455953" data-ad-format="auto" data-full-width-responsive="true"></ins>' +
       '<script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script></aside>' : '') +
-      '<div class="article-author"><span class="author-mark">CD.</span><div><strong>Carmine DiMascio</strong><br><a href="' + base + '#profile">View profile and links →</a></div></div></div>';
+      related(post) + '<div class="article-author"><span class="author-mark">CD.</span><div><strong>Carmine DiMascio</strong><br><a href="' + base + '#profile">View profile and links →</a></div></div></div>';
     write(post.slug + '/index.html', layout({ title: post.title + ' | Carmine DiMascio', description: post.summary || post.description, canonical, article: true, showAd, body,
       schema: { '@context':'https://schema.org', '@type':'BlogPosting', headline:post.title, description:post.summary || post.description, datePublished:post.date, url:canonical, author:byline } }));
+  }
+  // A post must be opted in and reviewed. Verify the emitted files, including static utility pages.
+  const reviewed = new Set([
+    'llm-agents-lightweight-tool-selection-with-bert', 'working-with-scala-futures',
+    'java-logging-using-the-java-logging-apis', 'applying-the-builder-pattern',
+  ]);
+  for (const file of fs.readdirSync(output, { recursive: true })) {
+    if (!file.endsWith('.html')) continue;
+    const html = fs.readFileSync(path.join(output, file), 'utf8');
+    const post = posts.find(p => file === path.join(p.slug, 'index.html'));
+    if (post?.ads === true) {
+      if (!reviewed.has(post.slug) || (html.match(/adsbygoogle\.js/g) || []).length !== 1 ||
+          (html.match(/data-ad-slot=/g) || []).length !== 1 || !html.includes('</article><aside class="blog-ad"'))
+        throw new Error('Review ad placement in ' + file);
+    } else if (/adsbygoogle|googlesyndication|data-ad-slot|doubleclick\.net/i.test(html)) {
+      throw new Error('Unexpected advertising in ' + file);
+    }
+    if (/---img---/.test(html)) throw new Error('Unresolved image in ' + file);
+    for (const [, url] of html.matchAll(/(?:href|src)="(\/tech\/[^"#?]*)/g)) {
+      const target = url.slice(base.length) + (url.endsWith('/') ? 'index.html' : '');
+      if (target !== 'feed.xml' && !fs.existsSync(path.join(output, target))) throw new Error(file + ' links to missing ' + url);
+    }
   }
   const urls = [origin + base, ...posts.map(p => origin + base + p.slug + '/')];
   write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls.map(url => '<url><loc>' + escape(url) + '</loc></url>').join('') + '</urlset>\n');

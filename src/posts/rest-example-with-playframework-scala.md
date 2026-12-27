@@ -7,13 +7,13 @@ tags: ["REST", "Scala"]
 originalFeaturedImage: "https://carminedimascio.com/wp-content/uploads/2014/03/play-logo.png"
 ---
 
-[Scala](http://www.scala-lang.org/) is an incredible language!! It is ridiculously concise and is packed full of wonderful features that combine to provide a pure functional and pure oo language. Currently, I am working on two Scala Play2 projects and I couldn't be happier.
+[Scala](https://www.scala-lang.org/) is an incredible language!! It is ridiculously concise and is packed full of wonderful features that combine to provide a pure functional and pure oo language. Currently, I am working on two Scala Play2 projects and I couldn't be happier.
 
 In this post, we will build a super simple REST service using Play and Scala. Once again, we'll go with the Cars theme!
 
 ## Prerequisites:
 
-- Download and Install the [Typesafe Activator](https://typesafe.com/activator)
+- This example used Typesafe Activator, a historical Play development tool.
 - Launch `activator ui` and install the play-scala template. (This will provide the scaffolding for our Play app)
 
 ## Defining REST endpoints
@@ -42,31 +42,36 @@ Implement the following methods in `CarController`:
 
 ```scala
 import play.api.mvc._
+import play.api.libs.json.Json
 
 object CarController extends Controller {
 
-  def create = Action { implicit request => {
+  def create = Action { implicit request =>
     val response = Json.obj("make" -> "Audi", "model" -> "A5")
     Ok(response)
   }
 
-  def get = Action { implicit request => {
+  def get = Action { implicit request =>
     val response = Json.arr(
              Json.obj("make" -> "Audi", "model" -> "A5"),
              Json.obj("make" -> "BMW", "model" -> "335"))
     Ok(response)
   }
 
-  def get(id: Long) = Action { implicit request => {
-    val response = Json.obj("make" -> "Audi", "model" -> "A5"))
+  def get(id: Long) = Action { implicit request =>
+    val response = Json.obj("make" -> "Audi", "model" -> "A5")
     Ok(response)
   }
+}
 ```
 
-The above example is not all the exciting. As you can see, we return static JSON and our create function does not actually create anything.
+## Check the response shape
 
-In my next post, we will further explore this example by extending its current behavior to interact with MongoDb using the Play ReactiveMongo  plugin. Furthermore, in a future post, we'll also create some tests using `Specs2`
+With the example running locally on port 9000, compare the collection with a single car.
 
-Test it
+```sh
+curl http://localhost:9000/api/cars
+curl http://localhost:9000/api/cars/1
+```
 
-Thank you!
+The collection returns an array with an Audi and a BMW. The second route always returns the Audi, even if you change the ID. The POST handler also returns a fixed object. Repeat the collection request after a POST and the count stays at two. To test persistence, see [Testing with Specs2 and Play ReactiveMongo](/tech/testing-with-specs2-and-play-reactivemongo/).

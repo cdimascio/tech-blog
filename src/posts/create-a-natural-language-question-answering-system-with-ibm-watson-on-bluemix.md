@@ -7,14 +7,16 @@ tags: ["IBM", "JavaScript", "Node.js", "REST", "watson"]
 originalFeaturedImage: "https://carminedimascio.com/wp-content/uploads/2014/06/dw2.jpg"
 ---
 
-See my latest [blog post](http://www.ibm.com/developerworks/cloud/library/cl-watson-films-bluemix-app/index.html) on [developerWorks](http://www.ibm.com/developerworks/cloud/library/cl-watson-films-bluemix-app/index.html). The topic is how to**'Create a natural language question answering system with IBM Watson on Bluemix'**.  I co-wrote the article with Swami Chandrasekaran. It is incredibly cool stuff. I hope you enjoy!
+Swami Chandrasekaran and I wrote a developerWorks article on building a question answering application with IBM Watson on Bluemix. The original article used the Watson services available in 2014.
 
-Here is a brief intro to wet your appetite:
+## From a question to a candidate answer
 
-Cognition is in virtually everything that humans do, such as language understanding, perception, judgment, motor skills, learning, spatial processing and social behavior. Increasingly, we expect the machines that we use to exhibit the same cognitive behavior. IBM Watson represents a first step into cognitive systems, a new era of computing. In addition to using programmatic computing, Watson has three capabilities that make it truly unique:
+Consider a question about a film. “Who directed the movie that won Best Picture in 1976?” looks like a request for a person, but the system needs to identify a movie first. There’s also a timing ambiguity. Does 1976 refer to the ceremony or to the year of release?
 
-- Natural language processing
-- Hypothesis generation and evaluation
-- Dynamic learning
+A useful way to break down the problem is to separate three tasks.
 
-Taking advantage of new software for websites and blog platforms can make it more usable and relatable to the audience or consumer. Having things like a chatbot on a website can make it easier to address any queries and help to communicate more effectively with the user. Natural language processing is what AI technology uses in order to transfer regular language, which is used by the individual, into a computer language that can give the best results for the query. Many companies like Rasa ([https://rasa.com/solutions/open-source-nlu-nlp/](https://rasa.com/solutions/open-source-nlu-nlp/)) can provide this service to people who are looking for a chatbot service for their website or blog.
+- **Interpret the question.** Identify the expected answer type and flag the ambiguous date.
+- **Generate candidates.** Find the films for each interpretation, then look up each director.
+- **Evaluate the evidence.** Keep the award record and the directing credit with each candidate. If both interpretations remain plausible, ask which year the user meant.
+
+That last step changes the experience of using a question answering system. The user gets a chance to correct the premise before a confident answer sends them in the wrong direction.

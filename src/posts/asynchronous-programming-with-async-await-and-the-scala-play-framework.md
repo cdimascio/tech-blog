@@ -23,7 +23,7 @@ asyncCall1(function () {
 
 Fortunately, there are now far better mechanisms and patterns to effectively manage asynchronous code e.g. Futures, Promises, Observables, and Async / Await.
 
-In the post, I will describe how [Scala Async / Await](https://github.com/scala/async) can be used with the [Play Framework](https://www.playframework.com/) and [Scala](http://www.scala-lang.org/) to manage asynchronous code.
+In the post, I will describe how [Scala Async / Await](https://github.com/scala/async) can be used with the [Play Framework](https://www.playframework.com/) and [Scala](https://www.scala-lang.org/) to manage asynchronous code.
 
 ## What is Async / Await?
 
@@ -35,7 +35,7 @@ Essentially, you write code in a 'seemingly' synchronous style which leads to lo
 
 ## Async / Await in Action
 
-Such paradigms are often best understood by examples. Thus, to demonstrate Async / Await, I have written a simple REST endpoint (with [Play Framework](https://www.playframework.com/) and [Scala](http://www.scala-lang.org/)) that uses Async / Await to fetch the user's current location and then report on the weather at that location.
+Such paradigms are often best understood by examples. Thus, to demonstrate Async / Await, I have written a simple REST endpoint (with [Play Framework](https://www.playframework.com/) and [Scala](https://www.scala-lang.org/)) that uses Async / Await to fetch the user's current location and then report on the weather at that location.
 
 The code:
 

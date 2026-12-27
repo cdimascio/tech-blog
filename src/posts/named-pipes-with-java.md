@@ -28,7 +28,7 @@ Pipes and Named Pipes are essentially the same with the exception of how they ar
 
 ## Named Pipes and Java:
 
-Unfortunately, Java does not provide a way to create named pipes, instead we must resort to native APIs e.g. [CreateNamedPipe](http://msdn.microsoft.com/en-us/library/windows/desktop/aa365150(v=vs.85).aspx) on Windows or [mkfifo](http://linux.die.net/man/3/mkfifo) on Unix. Such native APIs can be accessed via Java using frameworks like Java Native Interface ([JNI](http://docs.oracle.com/javase/6/docs/technotes/guides/jni/)) or Java Native Access ([JNA](https://github.com/twall/jna)). In general, I prefer JNA to JNI, however there are cases where JNI out performs JNA. Such a discussion is beyond the scope of this post.
+Unfortunately, Java does not provide a way to create named pipes, instead we must resort to native APIs e.g. [CreateNamedPipe](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-createnamedpipea) on Windows or [mkfifo](https://man7.org/linux/man-pages/man3/mkfifo.3.html) on Unix. Such native APIs can be accessed via Java using frameworks like Java Native Interface ([JNI](http://docs.oracle.com/javase/6/docs/technotes/guides/jni/)) or Java Native Access ([JNA](https://github.com/java-native-access/jna)). In general, I prefer JNA to JNI, however there are cases where JNI out performs JNA. Such a discussion is beyond the scope of this post.
 
 Named pipes are accessible through the file system:
 On windows pipes exist in a specialized area `\\.\pipe\`:
@@ -46,7 +46,7 @@ Named Pipes can be **created** as follows:
 
 
 ### Created on Unix/Linux with C
-The following code was borrowed [here](http://www.cs.fredonia.edu/zubairi/s2k2/csit431/more_pipes.html) from cs.fedonia.edu.
+The following code was borrowed [here](http://www.cs.fredonia.edu/zubairi/s2k2/csit431/more_pipes.html) from cs.fredonia.edu.
 
 ```c
 #include
@@ -79,7 +79,7 @@ int main()
 
 ### On Windows, named pipes can only be created via the Win32 API using C++, C#, ...
 *Note that Windows offers bidirectional pipes*
-[CreateNamedPipe](http://msdn.microsoft.com/en-us/library/windows/desktop/aa365150(v=vs.85).aspx)
+[CreateNamedPipe](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-createnamedpipea)
 
 Finally, let's assume that a process, procA, has created a named pipe. We would like to communicate with procA from Java using IPC, thus we must establish a connection to the named pipe created by procA. The following code shows how we can attach our Java program to this pipe, thus establishing a communication channel between procA and our Java program.
 NOTE: for unblocked bidirectional communication on Unix, procA can simply create two named pipes; one dedicated to requests and one for responses. On Windows, we can do the same or create a single bidirectional pipe.

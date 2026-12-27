@@ -7,7 +7,7 @@ tags: ["MongoDB", "PlayFramework", "Scala", "Specs2", "Unit Testing"]
 originalFeaturedImage: "https://carminedimascio.com/wp-content/uploads/2014/03/play-logo.png"
 ---
 
-Are you building a [Scala](http://www.scala-lang.org/) [PlayFramework](https://www.playframework.com/) application with [ReactiveMongo](http://reactivemongo.org/)?
+Are you building a [Scala](https://www.scala-lang.org/) [PlayFramework](https://www.playframework.com/) application with [ReactiveMongo](http://reactivemongo.org/)?
 Are you testing your application with [Specs2](http://etorreborre.github.io/specs2/)?
 Are some of your tests failing with the dreaded, "Can't get ClosableLazy value after it has been closed"?
 Do those same tests pass, if they are run individually?

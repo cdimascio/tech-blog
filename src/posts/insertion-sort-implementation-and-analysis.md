@@ -13,7 +13,7 @@ originalFeaturedImage: "https://carminedimascio.com/wp-content/uploads/2014/03/i
 
 Insertion sort is simple, but poorly performing sort algorithm that can sort a list in place. The Insertion sort algorithm works by splitting the input list into two partitions; a sorted part and an unsorted part. At the start of Insertion sort, the sorted part consists of 1 item; the first item in the input. Insertion sort then takes the first item of the unsorted part and compares it with each item in the sorted list until it finds the item's sorted position. Inserting the item into the list requires that items are shifted to make make room for the newly sorted item.
 
-For an animated example, see [Wikimedia Commons](http://commons.wikimedia.org/wiki/File:Insertion-sort-example-300px.gif).
+For an animated example, see [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Insertion-sort-example-300px.gif).
 
 ![Reconstruction — Insertion sort of 4, 1, 3, 2. Start with 4 → 4 1 3 2. Insert 1 before 4 → 1 4 3 2. Insert 3 before 4 → 1 3 4 2. Insert 2 before 3 → 1 2 3 4](/tech/images/archive/insertion-sort.svg)
 

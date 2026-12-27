@@ -48,9 +48,9 @@ c.NotebookApp.port = 9999
    or with [Apache Spark](https://spark.apache.org/) **pyspark**
    `IPYTHON_OPTS="notebook --profile=nbserver" /opt/spark-1.4.0-bin-hadoop2.6/bin/pyspark`
 
-For a more detailed [tutorial](http://ipython.org/ipython-doc/1/interactive/public_server.html).
+For current setup instructions, consult the [Jupyter Server documentation](https://jupyter-server.readthedocs.io/en/latest/operators/public-server.html).
 
-Also, Jupyter can be used with **[Scala!](http://www.scala-lang.org/)**
+Also, Jupyter can be used with **[Scala!](https://www.scala-lang.org/)**
 
 [Here's how](https://github.com/alexarchambault/jupyter-scala)!!!
 
