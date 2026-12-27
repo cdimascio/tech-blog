@@ -7,7 +7,7 @@ tags: ["Database", "JavaScript", "JSON", "MongoDB", "Node.js", "REST", "RESTful"
 originalFeaturedImage: "https://carminedimascio.com/wp-content/uploads/2014/04/nodejs-e1396724837729.png"
 ---
 
-Creating a [REST](/tech/restful-design-principles/) API with Node.js is simple, fast, and efficient. Node.js is lightweight, non-blocking, and perfect for data-intensive applications. Node.js, although young, has a strong community backing. The Node.js community provides a vast array of modules that can be leveraged to simplify the implementation process. Node.js also has support for many widely used offerings. In this post, we will use MongoDB with Node.js. We will also use two modules, Express, and Monk. After you have made your API, you will need to run [api testing](https://www.apicasystems.com/blog/stress-testing-restful-apis/) to be assured that it will work within the setting it is made for.
+Creating a [REST](/tech/restful-design-principles/) API with Node.js is simple, fast, and efficient. Node.js is lightweight, non-blocking, and perfect for data-intensive applications. Node.js, although young, has a strong community backing. The Node.js community provides a vast array of modules that can be leveraged to simplify the implementation process. Node.js also has support for many widely used offerings. In this post, we will use MongoDB with Node.js. We will also use two modules, Express, and Monk.
 
 Let's briefly explain each of these components:
 
@@ -73,7 +73,7 @@ npm install
 
 ## III. Test our server
 
-cars-project/app.js is our project entry point. app.js provides the logic to start our web server. Yes, you heard the correctly, app.js implements the http server, which means we do not need a third party web server. If we were to need a third party web server, a dedicated server would provide the most power, compared with a shared server. You can click here to [check out different servers dedicated for you](https://www.hostiserver.com/dedicated-servers) if you are interested in using a dedicated server for your website.
+cars-project/app.js is our project entry point. app.js provides the logic to start our web server. Yes, you heard the correctly, app.js implements the http server, which means we do not need a third party web server.
 
 Also, Node.js creates our web server in just a few lines of code. Wow!
 
@@ -89,7 +89,7 @@ Let's start our application and test it!
 node app.js
 ```
 
-Point your browser to [http://localhost:3000](http://localhost:3000), you should see the Express welcome page.
+Point your browser to `http://localhost:3000`, you should see the Express welcome page.
 
 *If you are curious as to how that is rendered, browse the app.js code*
 

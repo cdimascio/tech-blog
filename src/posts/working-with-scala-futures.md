@@ -1,4 +1,5 @@
 ---
+ads: true
 title: "Scala Futures by example"
 date: "2015-01-02"
 slug: "working-with-scala-futures"
@@ -22,7 +23,7 @@ Scala Futures are monadic in nature and can be combined, composed, sequenced, an
 - Create/Execute multiple asynchronous computations
 - Execute multiple callbacks sequentially
 
-Before we begin, to handling a Scala `Future`, we will require an [ExecutionContext](http://www.scala-lang.org/api/current/index.html#scala.concurrent.ExecutionContext$).
+To work with a Scala `Future`, we need an `ExecutionContext`.
 For the purpose of this blog we will always use `global` `ExecutionContext`.
 To do so, simply import the following implicit:
 
@@ -111,4 +112,4 @@ val resFuture = Future { /* eat pancakes */ } andThen {
 resFuture foreach println _
 ```
 
-In this example we guarantee that `// smile happily` always occurs after `/* eat pancakes */` succeeds or `// vomit`. Note, that if one of the chained `andThen` callbacks throws an exception, that exception is not propragated to the subsequent callbacks. Instead, the subsequent `andThen` callbacks are given the original value of the future.
+In this example we guarantee that `// smile happily` always occurs after `/* eat pancakes */` succeeds or `// vomit`. Note, that if one of the chained `andThen` callbacks throws an exception, that exception is not propagated to the subsequent callbacks. Instead, the subsequent `andThen` callbacks are given the original value of the future.

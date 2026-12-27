@@ -57,13 +57,12 @@ By clicking on one of the threads, you will see a stack trace indicating what th
 
 ## 2.3. Monitor Detail
 
-In the image below, we can see monitor details. In this particular case we see that main is blocked and its stack trace.
+Select the blocked `main` thread and inspect its stack trace. Find the monitor it is waiting to acquire, then look for the thread that owns that same monitor. Read the owner's stack trace to see what it was doing while it held the lock.
 
-![Reconstruction — Select the blocked main thread to inspect its stack trace. The original frames are unavailable.](/tech/images/archive/monitor-detail.svg)
+A single dump captures one moment. Compare several dumps taken a few seconds apart. If the same thread still owns the monitor and its stack has barely changed, start investigating that code path.
 
-Using the information above, (and having a working knowledge of the application), a support engineer or developer can, at best, identify the cause of this thread hang, and at worst gain some idea of what the application was doing, so that a similar scenario can be replicated and debugged.
+## 3. Next Steps
 
-3. Next Steps
 There are a variety of Java thread and dump analysis tools available for use. Explore them and find what works best for you.
 
 ## Thank You!

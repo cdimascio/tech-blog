@@ -35,7 +35,7 @@ const profileLinks = () => profiles.map(([name, detail, url]) =>
 const tags = post => post.tags.map(tag => '<span class="tag">' + escape(tag) + '</span>').join('');
 const byline = { '@type': 'Person', name: 'Carmine DiMascio', url: origin + base, sameAs: profiles.slice(0,5).map(p => p[2]) };
 
-function layout({ title, description, canonical, body, schema, article = false }) {
+function layout({ title, description, canonical, body, schema, article = false, showAd = false }) {
   return '<!doctype html><html lang="en"><head>' + analyticsHead + '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<title>' + escape(title) + '</title><meta name="description" content="' + escape(description) + '">' +
     '<meta name="theme-color" content="#101618"><meta name="robots" content="index,follow">' +
@@ -44,7 +44,7 @@ function layout({ title, description, canonical, body, schema, article = false }
     '<meta property="og:type" content="' + (article ? 'article' : 'website') + '"><meta property="og:site_name" content="Carmine DiMascio">' +
     '<meta property="og:title" content="' + escape(title) + '"><meta property="og:description" content="' + escape(description) + '">' +
     '<meta property="og:url" content="' + escape(canonical) + '"><meta name="twitter:card" content="summary">' +
-    (article ? '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3550462089051925" crossorigin="anonymous"></script>' : '') +
+    (showAd ? '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3550462089051925" crossorigin="anonymous"></script>' : '') +
     (schema ? '<script type="application/ld+json">' + JSON.stringify(schema).replace(/</g, '\\u003c') + '</script>' : '') +
     '</head><body>' + '<a class="skip-link" href="#main">Skip to content</a>' +
     '<header class="site-header"><div class="header-inner"><a class="brand" href="' + base + '"><span class="brand-mark">CD<span>.</span></span><span class="brand-name">Carmine DiMascio</span></a>' +
@@ -91,6 +91,8 @@ export function build() {
     description: 'Carmine DiMascio’s technical portfolio and engineering notes on distributed systems, applied AI, and developer tools.',
     canonical: origin + base, body: home, schema: { '@context':'https://schema.org', '@type':'ProfilePage', url:origin + base, mainEntity:byline } }));
   for (const post of posts) {
+    // New posts and imports are ad-free until individually reviewed.
+    const showAd = post.ads === true;
     const canonical = origin + base + post.slug + '/';
     const toc = post.headings.length > 3 ? '<nav class="toc" aria-label="On this page"><h2>On this page</h2><ul>' +
       post.headings.map(h => '<li><a href="#' + escape(h.id) + '">' + escape(h.label) + '</a></li>').join('') + '</ul></nav>' : '';
@@ -98,11 +100,12 @@ export function build() {
       '<div class="post-meta"><time datetime="' + post.date + '">' + formatDate(post.date) + '</time><span>·</span><span>' + post.minutes + ' min read</span></div>' +
       '<h1>' + escape(post.title) + '</h1><p class="dek">' + escape(post.summary || post.description) + '</p><div class="tags">' + tags(post) + '</div></header>' +
       (post.featuredImage ? '<img class="featured-image" src="' + escape(post.featuredImage) + '" alt="' + escape(post.featuredImageAlt || '') + '">' : '') +
-      toc + '<div class="prose">' + post.html + '</div></article><aside class="blog-ad" aria-label="Advertisement"><span>Advertisement</span>' +
+      toc + '<div class="prose">' + post.html + '</div></article>' +
+      (showAd ? '<aside class="blog-ad" aria-label="Advertisement"><span>Advertisement</span>' +
       '<ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3550462089051925" data-ad-slot="5703455953" data-ad-format="auto" data-full-width-responsive="true"></ins>' +
-      '<script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script></aside>' +
+      '<script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script></aside>' : '') +
       '<div class="article-author"><span class="author-mark">CD.</span><div><strong>Carmine DiMascio</strong><br><a href="' + base + '#profile">View profile and links →</a></div></div></div>';
-    write(post.slug + '/index.html', layout({ title: post.title + ' | Carmine DiMascio', description: post.summary || post.description, canonical, article: true, body,
+    write(post.slug + '/index.html', layout({ title: post.title + ' | Carmine DiMascio', description: post.summary || post.description, canonical, article: true, showAd, body,
       schema: { '@context':'https://schema.org', '@type':'BlogPosting', headline:post.title, description:post.summary || post.description, datePublished:post.date, url:canonical, author:byline } }));
   }
   const urls = [origin + base, ...posts.map(p => origin + base + p.slug + '/')];

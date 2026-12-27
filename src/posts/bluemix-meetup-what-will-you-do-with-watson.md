@@ -10,9 +10,9 @@ I am speaking at the [Bluemix Meetup,](http://www.meetup.com/Bluemix-Developers-
 
 During the talk I will present the following topics:
 
-- Overview of [Bluemix](http://www.bluemix.net)
-- Overview of the Watson beta services currently available on [Bluemix](http://www.bluemix.net)
-- Demo: How to create a Watson based app on [Bluemix](http://www.bluemix.net)
+- Overview of Bluemix
+- Overview of the Watson beta services currently available on Bluemix
+- Demo: How to create a Watson based app on Bluemix
 - Demo: Watson app
 
 More details [here](http://www.meetup.com/Bluemix-Developers-in-Cambridge/events/210238722/)

@@ -11,9 +11,9 @@ Early last year, Spring announced official support for Kotlin in Spring Framewor
 
 In this article, I will describe how to bootstrap a new Spring 5 project that integrates Kotlin, Spring Webflux functional, Project Reactor, Swagger, Gradle, and JUnit using [kotlin-swagger-spring-functional-template](https://github.com/cdimascio/kotlin-swagger-spring-functional-template). The template includes **two sample REST endpoints** and provides**interactive API documentation** and **automatic request validation**.
 
-You can view the complete [template's source code on GitHub](https://github.com/cdimascio/kotlin-swagger-spring-functional-template) or try the [live demo](http://kotlin-spring-swagger.mybluemix.net/) on IBM Cloud.
+You can view the complete [template's source code on GitHub](https://github.com/cdimascio/kotlin-swagger-spring-functional-template).
 
-Before we get started, let’s look at the technologies behind the [template project.](http://kotlin-swagger-spring-functional-template/)
+Before we get started, let’s look at the technologies behind the template project.
 
 - [Kotlin](https://kotlinlang.org/) — Statically typed programming language for modern multiplatform applications.
 - [Spring 5 Webflux](https://docs.spring.io/spring/docs/5.0.0.BUILD-SNAPSHOT/spring-framework-reference/html/web-reactive.html) — The module contains support for reactive HTTP and WebSocket clients as well as for reactive server web applications including REST, HTML browser, and WebSocket style interactions.
@@ -45,7 +45,7 @@ Okay, let’s get started. Here’s how to use the template:
 
 ## Try it:
 
-Navigate to [http://localhost:8080/](http://localhost:8080/)
+Navigate to `http://localhost:8080/`
 
 As you can see, getting started with the template is fairly straightforward. Similarly, the template keeps validation simple. The following demonstrates the code required to validate a POST operation's request body:
 

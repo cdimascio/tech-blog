@@ -43,7 +43,7 @@ Let's now dive into a bit more detail and discuss a variety of elements used to 
 A key abstraction of REST is the *resource*. A *resource* can be just about anything. It can be a document or an image, an object, a collection of other *resources*, and more.  A *resource* is identify by its *resource identifier*. The *resource identifier* is often used when multiple components communicate with one another. They are able to reference specific *resources* using the *resource identifier*.
 
 In practice, resources are *nouns*. Resources and identified by URIs
-e.g. This Car *resource* is identified by the *resource identifier*, http://www.automart.com/cars/12345
+e.g. This Car *resource* is identified by the *resource identifier*, `http://www.automart.com/cars/12345`
 
 ## Representation:
 
@@ -93,17 +93,17 @@ Let's now provide some example of in-practice usage:
 
 Example of resources are Car, Engine, Part. Each resource is identified by its *resource identifier*. For example:
 
-Car: http://www.automart.com/cars/12345
+Car: `http://www.automart.com/cars/12345`
 
-Part: http://www.automart.com/part/12345
+Part: `http://www.automart.com/part/12345`
 
-Part: http://www.automart.com/engine/12345
+Part: `http://www.automart.com/engine/12345`
 
 ## Representation
 
-Our Car with *resource identifier,* http://www.automart.com/cars/12343 can be manipulated by a component via a uniform interface of GET, POST, PUT, DELETE. Here are some examples:
+Our Car with *resource identifier,* `http://www.automart.com/cars/12343` can be manipulated by a component via a uniform interface of GET, POST, PUT, DELETE. Here are some examples:
 
-`GET` returns a representation of a resource's state, For example, http://www.automart.com/cars/12343.
+`GET` returns a representation of a resource's state, For example, `http://www.automart.com/cars/12343`.
 An XML representation of that state might be:
 
 ```xml

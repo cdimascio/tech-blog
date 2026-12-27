@@ -29,7 +29,7 @@ The generator includes the following:
 - [Backpack](https://github.com/palmerhq/backpack) - a minimalistic build system for node.js.
 - [Swagger](http://swagger.io/) - a simple yet powerful representation of your RESTful API.
 - [SwaggerUI](http://swagger.io/) - dynamically generated, beautiful documentation and sandbox from a Swagger-compliant API.
-- Cloud Ready - deploy to any cloud. A [CloudFoundry](https://www.cloudfoundry.org) and [Bluemix](https://www.bluexmix.net) example provided. See [README](https://github.com/cdimascio/generator-express-no-stress)
+- Cloud Ready - deploy to any cloud. A [CloudFoundry](https://www.cloudfoundry.org) and Bluemix example provided. See [README](https://github.com/cdimascio/generator-express-no-stress)
 
 If you're building microservices or even if your not. Give the [express-no-stress generator](https://github.com/cdimascio/generator-express-no-stress) a try.
 

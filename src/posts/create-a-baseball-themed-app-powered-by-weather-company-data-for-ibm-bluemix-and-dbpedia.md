@@ -15,4 +15,4 @@ The article takes you through the process of building a baseball-theme applicati
 
 [Check it out here](https://www.ibm.com/developerworks/cloud/library/cl-bluemix-baseball-app-insights-for-weather-dbpedia-trs/index.html) and let me know your thoughts
 
-You can also try the [demo](http://ballparks.mybluemix.net/) or get the [code](https://github.com/cdimascio/ballparks).
+Get the [code](https://github.com/cdimascio/ballparks).

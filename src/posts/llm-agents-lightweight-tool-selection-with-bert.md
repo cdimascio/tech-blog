@@ -1,4 +1,5 @@
 ---
+ads: true
 summary: "Explore how BERT embeddings and a lightweight classifier can select tools for conversational agents."
 title: "LLM Chat Agents - Lightweight Tool Selection (with BERT)"
 date: "2024-01-02"
@@ -250,7 +251,7 @@ with torch.no_grad():
 # Get the predicted class (1 or 0)
 prediction = torch.argmax(logits, dim=1).item()
 
-print("prediction")
+print(prediction)
 ```
 
 In this example, we take a user input text, tokenize it using the same tokenizer used during training, and then pass it through the trained model.

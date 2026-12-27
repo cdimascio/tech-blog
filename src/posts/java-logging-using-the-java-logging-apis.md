@@ -1,4 +1,5 @@
 ---
+ads: true
 title: "Java Logging using the Java Logging APIs"
 date: "2013-08-04"
 slug: "java-logging-using-the-java-logging-apis"
