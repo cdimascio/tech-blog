@@ -92,7 +92,7 @@ export function build() {
     return matches.length ? '<nav class="related" aria-label="Related articles"><h2>Related reading</h2><ul>' + matches.map(link).join('') + '</ul></nav>' : '';
   }
   const cards = posts.map((post, i) =>
-    (archive(post) && !archive(posts[i-1] ?? post) ? '<h2 id="archive">Historical archive</h2><p class="profile-intro">From my original blog, 2013–2019. These articles retain their publication dates and describe the tools available at the time.</p>' : '') +
+    (archive(post) && !archive(posts[i-1] ?? post) ? '<h2 id="archive">Historical archive</h2><p class="profile-intro">From my original blog and Medium, 2013–2019. These articles retain their publication dates and describe the tools available at the time.</p>' : '') +
     '<article class="post-card"><div class="post-number">' + String(i + 1).padStart(2,'0') + '</div><div class="post-content">' +
     '<div class="post-meta"><time datetime="' + post.date + '">' + formatDate(post.date) + '</time><span>·</span><span>' + post.minutes + ' min read</span></div>' +
     '<h3><a href="' + base + post.slug + '/">' + escape(post.title) + ' <span aria-hidden="true">→</span></a></h3>' +
