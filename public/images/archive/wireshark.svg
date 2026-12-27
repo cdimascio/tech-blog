@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 276" width="660" height="276" role="img">
+<title>Wireshark  /  Loopback traffic</title><desc>Open dumpfile.pcap to inspect traffic from 127.0.0.1 to itself.</desc>
+<rect width="660" height="276" rx="12" fill="#192326"/>
+<text x="26" y="30" font-family="monospace" font-size="16" fill="#a3c5cf">RECONSTRUCTION   /   2014</text>
+<text x="26" y="69" font-family="sans-serif" font-size="28" fill="#c8f085">Wireshark  /  Loopback traffic</text>
+<path d="M26 90H634" stroke="#39494c"/>
+<text x="26" y="125" font-family="sans-serif" font-size="21" fill="#a3c5cf">Capture file</text>
+<text x="206" y="125" font-family="monospace" font-size="20" fill="#edf2e9">dumpfile.pcap</text>
+<path d="M26 144H634" stroke="#39494c"/>
+<text x="26" y="179" font-family="sans-serif" font-size="21" fill="#a3c5cf">Source</text>
+<text x="206" y="179" font-family="monospace" font-size="20" fill="#edf2e9">127.0.0.1</text>
+<path d="M26 198H634" stroke="#39494c"/>
+<text x="26" y="233" font-family="sans-serif" font-size="21" fill="#a3c5cf">Destination</text>
+<text x="206" y="233" font-family="monospace" font-size="20" fill="#edf2e9">127.0.0.1</text>
+</svg>

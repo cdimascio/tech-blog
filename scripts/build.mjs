@@ -97,6 +97,7 @@ export function build() {
     const body = '<div class="article-wrap"><a class="back-link" href="' + base + '#writing">← All articles</a><article><header class="article-header">' +
       '<div class="post-meta"><time datetime="' + post.date + '">' + formatDate(post.date) + '</time><span>·</span><span>' + post.minutes + ' min read</span></div>' +
       '<h1>' + escape(post.title) + '</h1><p class="dek">' + escape(post.summary || post.description) + '</p><div class="tags">' + tags(post) + '</div></header>' +
+      (post.featuredImage ? '<img class="featured-image" src="' + escape(post.featuredImage) + '" alt="' + escape(post.featuredImageAlt || '') + '">' : '') +
       toc + '<div class="prose">' + post.html + '</div></article><aside class="blog-ad" aria-label="Advertisement"><span>Advertisement</span>' +
       '<ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3550462089051925" data-ad-slot="5703455953" data-ad-format="auto" data-full-width-responsive="true"></ins>' +
       '<script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script></aside>' +

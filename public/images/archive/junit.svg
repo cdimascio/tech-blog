@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 330" width="660" height="330" role="img">
+<title>JUnit  /  Failure trace</title><desc>MyTest.testSomething fails with the message Not yet implemented.</desc>
+<rect width="660" height="330" rx="12" fill="#192326"/>
+<text x="26" y="30" font-family="monospace" font-size="16" fill="#a3c5cf">RECONSTRUCTION   /   2013</text>
+<text x="26" y="69" font-family="sans-serif" font-size="28" fill="#c8f085">JUnit  /  Failure trace</text>
+<path d="M26 90H634" stroke="#39494c"/>
+<text x="26" y="125" font-family="sans-serif" font-size="21" fill="#a3c5cf">Class</text>
+<text x="206" y="125" font-family="monospace" font-size="20" fill="#edf2e9">MyTest</text>
+<path d="M26 144H634" stroke="#39494c"/>
+<text x="26" y="179" font-family="sans-serif" font-size="21" fill="#a3c5cf">Failed test</text>
+<text x="206" y="179" font-family="monospace" font-size="20" fill="#edf2e9">testSomething()</text>
+<path d="M26 198H634" stroke="#39494c"/>
+<text x="26" y="233" font-family="sans-serif" font-size="21" fill="#a3c5cf">Failure trace</text>
+<text x="206" y="233" font-family="monospace" font-size="20" fill="#edf2e9">java.lang.AssertionError</text>
+<path d="M26 252H634" stroke="#39494c"/>
+<text x="26" y="287" font-family="sans-serif" font-size="21" fill="#a3c5cf">Message</text>
+<text x="206" y="287" font-family="monospace" font-size="20" fill="#edf2e9">Not yet implemented</text>
+</svg>

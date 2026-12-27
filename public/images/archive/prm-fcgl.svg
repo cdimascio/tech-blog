@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 276" width="660" height="276" role="img">
+<title>Flesch–Kincaid Grade Level</title><desc>Call Readability(text).flesch_kincaid() to calculate the Flesch–Kincaid Grade Level.</desc>
+<rect width="660" height="276" rx="12" fill="#192326"/>
+<text x="26" y="30" font-family="monospace" font-size="16" fill="#a3c5cf">RECONSTRUCTION   /   2019</text>
+<text x="26" y="69" font-family="sans-serif" font-size="28" fill="#c8f085">Flesch–Kincaid Grade Level</text>
+<path d="M26 90H634" stroke="#39494c"/>
+<text x="26" y="125" font-family="sans-serif" font-size="21" fill="#a3c5cf"></text>
+<text x="26" y="125" font-family="monospace" font-size="20" fill="#edf2e9">from readability import Readability</text>
+<path d="M26 144H634" stroke="#39494c"/>
+<text x="26" y="179" font-family="sans-serif" font-size="21" fill="#a3c5cf"></text>
+<text x="26" y="179" font-family="monospace" font-size="20" fill="#edf2e9">r = Readability(text)</text>
+<path d="M26 198H634" stroke="#39494c"/>
+<text x="26" y="233" font-family="sans-serif" font-size="21" fill="#a3c5cf"></text>
+<text x="26" y="233" font-family="monospace" font-size="20" fill="#edf2e9">print(r.flesch_kincaid())</text>
+</svg>
